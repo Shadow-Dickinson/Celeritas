@@ -1,8 +1,8 @@
 package net.irisshaders.iris.api.v0;
 
-import net.irisshaders.iris.apiimpl.IrisApiV0Impl;
 
 import java.nio.ByteBuffer;
+import java.util.ServiceLoader;
 import java.util.function.IntFunction;
 
 /**
@@ -12,11 +12,13 @@ import java.util.function.IntFunction;
  * To access the API, use {@link #getInstance()}.
  */
 public interface IrisApi {
+    IrisApi INSTANCE = ServiceLoader.load(IrisApi.class).findFirst().orElseThrow();
+
 	/**
 	 * @since API v0.0
 	 */
 	static IrisApi getInstance() {
-		return IrisApiV0Impl.INSTANCE;
+		return INSTANCE;
 	}
 
 	/**

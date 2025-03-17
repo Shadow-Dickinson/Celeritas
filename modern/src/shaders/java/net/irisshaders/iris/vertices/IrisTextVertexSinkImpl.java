@@ -33,10 +33,10 @@ public class IrisTextVertexSinkImpl implements IrisTextVertexSink {
 		this.elementOffset = MemoryUtil.memAddress(this.buffer);
 	}
 
-	@Override
-	public VertexFormat getUnderlyingVertexFormat() {
-		return format;
-	}
+//	@Override
+//	public VertexFormat getUnderlyingVertexFormat() {
+//		return format;
+//	}
 
 	@Override
 	public ByteBuffer getUnderlyingByteBuffer() {

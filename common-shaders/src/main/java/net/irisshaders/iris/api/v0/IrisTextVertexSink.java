@@ -1,7 +1,5 @@
 package net.irisshaders.iris.api.v0;
 
-import com.mojang.blaze3d.vertex.VertexFormat;
-
 import java.nio.ByteBuffer;
 
 public interface IrisTextVertexSink {
@@ -10,7 +8,7 @@ public interface IrisTextVertexSink {
 	 *
 	 * @return a valid {@code VertexFormat} instance
 	 */
-	VertexFormat getUnderlyingVertexFormat();
+//	VertexFormat getUnderlyingVertexFormat();
 
 	/**
 	 * Gets the underlying buffer used for rendering text in the current sink.
