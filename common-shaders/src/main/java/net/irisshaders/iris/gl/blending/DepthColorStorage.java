@@ -2,9 +2,6 @@ package net.irisshaders.iris.gl.blending;
 
 import static com.mitchej123.glsm.GLStateManagerService.GL_STATE_MANAGER;
 
-import com.mojang.blaze3d.platform.GlStateManager;
-import net.irisshaders.iris.mixin.GlStateManagerAccessor;
-
 public class DepthColorStorage {
 	private static boolean originalDepthEnable;
 	private static ColorMask originalColor;
@@ -17,11 +14,9 @@ public class DepthColorStorage {
 	public static void disableDepthColor() {
 		if (!depthColorLocked) {
 			// Only save the previous state if the depth and color mask wasn't already locked
-			GlStateManager.ColorMask colorMask = GlStateManagerAccessor.getCOLOR_MASK();
-			GlStateManager.DepthState depthState = GlStateManagerAccessor.getDEPTH();
 
-			originalDepthEnable = depthState.mask;
-			originalColor = new ColorMask(colorMask.red, colorMask.green, colorMask.blue, colorMask.alpha);
+			originalDepthEnable = GL_STATE_MANAGER.getDepthStateMask();
+			originalColor = GL_STATE_MANAGER.getColorMask();
 		}
 
 		depthColorLocked = false;

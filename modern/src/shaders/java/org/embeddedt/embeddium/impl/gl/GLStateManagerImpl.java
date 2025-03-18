@@ -2,6 +2,10 @@ package org.embeddedt.embeddium.impl.gl;
 
 import com.mitchej123.glsm.GLStateManagerService;
 import com.mojang.blaze3d.platform.GlStateManager;
+import net.irisshaders.iris.gl.blending.BlendMode;
+import net.irisshaders.iris.gl.blending.ColorMask;
+import net.irisshaders.iris.mixin.GlStateManagerAccessor;
+import net.irisshaders.iris.mixin.statelisteners.BooleanStateAccessor;
 
 public class GLStateManagerImpl implements GLStateManagerService {
     @Override
@@ -244,4 +248,30 @@ public class GLStateManagerImpl implements GLStateManagerService {
         GlStateManager._pixelStore(pname, param);
     }
 
+
+
+    @Override
+    public boolean getDepthStateMask() {
+        return GlStateManagerAccessor.getDEPTH().mask;
+    }
+
+    @Override
+    public boolean isBlendEnabled() {
+        GlStateManager.BlendState blendState = GlStateManagerAccessor.getBLEND();
+
+        return ((BooleanStateAccessor)blendState.mode).isEnabled();
+    }
+
+    @Override
+    public BlendMode getBlendMode() {
+        GlStateManager.BlendState blendState = GlStateManagerAccessor.getBLEND();
+        return new BlendMode(blendState.srcRgb, blendState.dstRgb, blendState.srcAlpha, blendState.dstAlpha);
+    }
+
+    @Override
+    public ColorMask getColorMask() {
+        GlStateManager.ColorMask colorMask = GlStateManagerAccessor.getCOLOR_MASK();
+
+        return new ColorMask(colorMask.red, colorMask.green, colorMask.blue, colorMask.alpha);
+    }
 }

@@ -1,5 +1,8 @@
 package com.mitchej123.glsm;
 
+import net.irisshaders.iris.gl.blending.BlendMode;
+import net.irisshaders.iris.gl.blending.ColorMask;
+
 import java.util.ServiceLoader;
 
 public interface GLStateManagerService {
@@ -52,8 +55,6 @@ public interface GLStateManagerService {
 
     void glClearColor(float red, float green, float blue, float alpha);
 
-    void clear(int mask, boolean checkError); // Non-standard
-
     int glGetTexLevelParameteri(int target, int level, int pname);
 
     void glFramebufferTexture2D(int target, int attachment, int textarget, int texture, int level);
@@ -62,13 +63,23 @@ public interface GLStateManagerService {
     void glGenTextures(int[] textures);
     void glDeleteTextures(int texture);
     void glDeleteTextures(int[] textures);
-    void bindTexture(int texture); // Non-standard
     void glActiveTexture(int texture);
-    int getActiveTexture(); // Non-standard
 
     int glGenBuffers();
     void glBindBuffer(int target, int buffer);
 
     void glPixelStorei(int pname, int param);
+
+    // Mojang & Non-Standard
+    void clear(int mask, boolean checkError); // Non-standard signature
+
+    void bindTexture(int texture); // Non-standard signature
+
+    int getActiveTexture(); // Mojang Addition
+
+    boolean getDepthStateMask();
+    boolean isBlendEnabled();
+    BlendMode getBlendMode();
+    ColorMask getColorMask();
 
 }
