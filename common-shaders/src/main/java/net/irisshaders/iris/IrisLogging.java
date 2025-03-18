@@ -1,24 +1,29 @@
 package net.irisshaders.iris;
 
-import com.mojang.logging.LogUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.Marker;
+import org.slf4j.MarkerFactory;
 
 public class IrisLogging {
+    public static final IrisLogging IRIS_LOGGER = new IrisLogging(IrisConstants.MODNAME);
+
+
 	public static boolean ENABLE_SPAM = false; // FabricLoader.getInstance().isDevelopmentEnvironment();
+    public static final Marker FATAL_MARKER = MarkerFactory.getMarker("FATAL");
 
 	private final Logger logger;
 
-	public IrisLogging(String loggerName) {
+	private IrisLogging(String loggerName) {
 		this.logger = LoggerFactory.getLogger(loggerName);
 	}
 
 	public void fatal(String fatal) {
-		this.logger.error(LogUtils.FATAL_MARKER, fatal);
+		this.logger.error(FATAL_MARKER, fatal);
 	}
 
 	public void fatal(String fatal, Throwable t) {
-		this.logger.error(LogUtils.FATAL_MARKER, fatal, t);
+		this.logger.error(FATAL_MARKER, fatal, t);
 	}
 
 	public void error(String error) {

@@ -60,15 +60,8 @@ import java.util.zip.ZipError;
 import java.util.zip.ZipException;
 
 public class Iris {
-	public static final String MODID = "embeddium";
 
-	/**
-	 * The user-facing name of the mod. Moved into a constant to facilitate
-	 * easy branding changes (for forks). You'll still need to change this
-	 * separately in mixin plugin classes & the language files.
-	 */
-	public static final String MODNAME = "Celeritas";
-	public static final IrisLogging logger = new IrisLogging(MODNAME);
+    public static final IrisLogging logger = IrisLogging.IRIS_LOGGER;
 	private static final Map<String, String> shaderPackOptionQueue = new HashMap<>();
 	// Change this for snapshots!
 	private static final String backupVersionNumber = "1.20.3";
@@ -159,7 +152,7 @@ public class Iris {
 				}
 
 			} catch (Exception e) {
-				logger.error("Error while reloading Shaders for " + MODNAME + "!", e);
+				logger.error("Error while reloading Shaders for " + IrisConstants.MODNAME + "!", e);
 
 				if (minecraft.player != null) {
 					minecraft.player.displayClientMessage(Component.translatable("iris.shaders.reloaded.failure", Throwables.getRootCause(e).getMessage()).withStyle(ChatFormatting.RED), false);
@@ -618,7 +611,7 @@ public class Iris {
 			try {
 				reload();
 			} catch (IOException e) {
-				logger.error("Error while reloading Shaders for " + MODNAME + "!", e);
+				logger.error("Error while reloading Shaders for " + IrisConstants.MODNAME + "!", e);
 
 				if (Minecraft.getInstance().player != null) {
 					Minecraft.getInstance().player.displayClientMessage(Component.translatable("iris.shaders.reloaded.failure", Throwables.getRootCause(e).getMessage()).withStyle(ChatFormatting.RED), false);
@@ -742,7 +735,7 @@ public class Iris {
 			logger.warn("", e);
 		}
 
-		irisConfig = new IrisConfig(PlatformUtil.getConfigDir().resolve(MODID + "-shaders.properties"));
+		irisConfig = new IrisConfig(PlatformUtil.getConfigDir().resolve(IrisConstants.MODID + "-shaders.properties"));
 
 		try {
 			irisConfig.initialize();

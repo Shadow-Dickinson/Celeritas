@@ -1,9 +1,10 @@
 package net.irisshaders.iris.gl.blending;
 
-import net.irisshaders.iris.Iris;
 import org.lwjgl.opengl.GL11;
 
 import java.util.Optional;
+
+import static net.irisshaders.iris.IrisLogging.IRIS_LOGGER;
 
 public enum BlendModeFunction {
 	ZERO(GL11.GL_ZERO),
@@ -28,7 +29,7 @@ public enum BlendModeFunction {
 		try {
 			return Optional.of(BlendModeFunction.valueOf(name));
 		} catch (IllegalArgumentException e) {
-			Iris.logger.warn("Invalid blend mode! " + name);
+			IRIS_LOGGER.warn("Invalid blend mode! " + name);
 			return Optional.empty();
 		}
 	}

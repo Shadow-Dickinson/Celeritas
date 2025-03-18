@@ -282,6 +282,7 @@ dependencies {
     annotationProcessor("org.projectlombok:lombok:1.18.30")
 
     shadow(project(":common"))
+    shadow(project(":common-shaders"))
 
     if (shadersEnabled) {
         modCompileOnly("maven.modrinth:distanthorizonsapi:3.0.0")
