@@ -1,5 +1,8 @@
 package net.irisshaders.iris.uniforms;
 
+import static com.mitchej123.glsm.RenderSystemService.RENDER_SYSTEM;
+import static net.irisshaders.iris.gl.uniform.UniformUpdateFrequency.PER_FRAME;
+
 import com.mojang.blaze3d.shaders.FogShape;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.irisshaders.iris.gl.state.FogMode;
@@ -8,8 +11,6 @@ import net.irisshaders.iris.gl.uniform.DynamicUniformHolder;
 import net.irisshaders.iris.gl.uniform.UniformUpdateFrequency;
 import org.joml.Vector3f;
 import org.lwjgl.opengl.GL11;
-
-import static net.irisshaders.iris.gl.uniform.UniformUpdateFrequency.PER_FRAME;
 
 public class FogUniforms {
 	private FogUniforms() {
@@ -42,14 +43,14 @@ public class FogUniforms {
 		}, notifier -> {
 		});
 
-		uniforms.uniform1f("fogStart", RenderSystem::getShaderFogStart, listener -> StateUpdateNotifiers.fogStartNotifier.setListener(listener));
+		uniforms.uniform1f("fogStart", RENDER_SYSTEM::getShaderFogStart, listener -> StateUpdateNotifiers.fogStartNotifier.setListener(listener));
 
-		uniforms.uniform1f("fogEnd", RenderSystem::getShaderFogEnd, listener -> StateUpdateNotifiers.fogEndNotifier.setListener(listener));
+		uniforms.uniform1f("fogEnd", RENDER_SYSTEM::getShaderFogEnd, listener -> StateUpdateNotifiers.fogEndNotifier.setListener(listener));
 
 		uniforms
 			// TODO: Update frequency of continuous?
 			.uniform3f(PER_FRAME, "fogColor", () -> {
-				float[] fogColor = RenderSystem.getShaderFogColor();
+				float[] fogColor = RENDER_SYSTEM.getShaderFogColor();
 				return new Vector3f(fogColor[0], fogColor[1], fogColor[2]);
 			});
 	}

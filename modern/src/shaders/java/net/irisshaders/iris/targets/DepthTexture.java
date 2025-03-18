@@ -1,6 +1,7 @@
 package net.irisshaders.iris.targets;
 
-import com.mojang.blaze3d.platform.GlStateManager;
+import static com.mitchej123.glsm.GLStateManagerService.GL_STATE_MANAGER;
+
 import net.irisshaders.iris.gl.GlResource;
 import net.irisshaders.iris.gl.IrisRenderSystem;
 import net.irisshaders.iris.gl.texture.DepthBufferFormat;
@@ -22,7 +23,7 @@ public class DepthTexture extends GlResource {
 		IrisRenderSystem.texParameteri(texture, GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_WRAP_S, GL13C.GL_CLAMP_TO_EDGE);
 		IrisRenderSystem.texParameteri(texture, GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_WRAP_T, GL13C.GL_CLAMP_TO_EDGE);
 
-		GlStateManager._bindTexture(0);
+		GL_STATE_MANAGER.bindTexture(0);
 	}
 
 	void resize(int width, int height, DepthBufferFormat format) {
@@ -36,6 +37,6 @@ public class DepthTexture extends GlResource {
 
 	@Override
 	protected void destroyInternal() {
-		GlStateManager._deleteTexture(getGlId());
+		GL_STATE_MANAGER.glDeleteTextures(getGlId());
 	}
 }

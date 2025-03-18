@@ -1,9 +1,10 @@
 package net.irisshaders.iris.gl.uniform;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import net.irisshaders.iris.gl.state.ValueUpdateNotifier;
-
 import java.util.function.IntSupplier;
+
+import static com.mitchej123.glsm.RenderSystemService.RENDER_SYSTEM;
+
+import net.irisshaders.iris.gl.state.ValueUpdateNotifier;
 
 public class IntUniform extends Uniform {
 	private final IntSupplier value;
@@ -34,7 +35,7 @@ public class IntUniform extends Uniform {
 
 		if (cachedValue != newValue) {
 			cachedValue = newValue;
-			RenderSystem.glUniform1i(location, newValue);
+			RENDER_SYSTEM.glUniform1i(location, newValue);
 		}
 	}
 }

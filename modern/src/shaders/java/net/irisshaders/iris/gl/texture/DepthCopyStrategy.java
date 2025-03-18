@@ -1,6 +1,7 @@
 package net.irisshaders.iris.gl.texture;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import static com.mitchej123.glsm.RenderSystemService.RENDER_SYSTEM;
+
 import net.irisshaders.iris.gl.IrisRenderSystem;
 import net.irisshaders.iris.gl.framebuffer.GlFramebuffer;
 import net.irisshaders.iris.mixin.GlStateManagerAccessor;
@@ -73,7 +74,7 @@ public interface DepthCopyStrategy {
 				// height
 				height);
 
-			RenderSystem.bindTexture(previousTexture);
+			RENDER_SYSTEM.bindTexture(previousTexture);
 		}
 	}
 

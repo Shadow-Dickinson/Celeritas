@@ -1,6 +1,7 @@
 package net.irisshaders.iris.gl.image;
 
-import com.mojang.blaze3d.platform.GlStateManager;
+import static com.mitchej123.glsm.GLStateManagerService.GL_STATE_MANAGER;
+
 import net.irisshaders.iris.gl.GlResource;
 import net.irisshaders.iris.gl.IrisRenderSystem;
 import net.irisshaders.iris.gl.texture.InternalTextureFormat;
@@ -8,12 +9,7 @@ import net.irisshaders.iris.gl.texture.PixelFormat;
 import net.irisshaders.iris.gl.texture.PixelType;
 import net.irisshaders.iris.gl.texture.TextureType;
 import org.embeddedt.embeddium.impl.gl.debug.GLDebug;
-import org.lwjgl.opengl.ARBClearTexture;
-import org.lwjgl.opengl.GL11C;
-import org.lwjgl.opengl.GL13C;
-import org.lwjgl.opengl.GL20C;
-import org.lwjgl.opengl.GL30C;
-import org.lwjgl.opengl.GL43C;
+import org.lwjgl.opengl.*;
 
 public class GlImage extends GlResource {
 	protected final String name;
@@ -101,7 +97,7 @@ public class GlImage extends GlResource {
 
 	@Override
 	protected void destroyInternal() {
-		GlStateManager._deleteTexture(getGlId());
+		GL_STATE_MANAGER.glDeleteTextures(getGlId());
 	}
 
 	public InternalTextureFormat getInternalFormat() {

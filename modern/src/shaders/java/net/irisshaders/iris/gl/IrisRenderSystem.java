@@ -1,6 +1,12 @@
 package net.irisshaders.iris.gl;
 
-import com.mojang.blaze3d.platform.GlStateManager;
+import java.nio.ByteBuffer;
+import java.nio.FloatBuffer;
+import java.nio.IntBuffer;
+
+import static com.mitchej123.glsm.GLStateManagerService.GL_STATE_MANAGER;
+import static com.mitchej123.glsm.RenderSystemService.RENDER_SYSTEM;
+
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.irisshaders.iris.Iris;
 import net.irisshaders.iris.gl.sampler.SamplerLimits;
@@ -9,23 +15,8 @@ import net.minecraft.client.Minecraft;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3i;
-import org.lwjgl.opengl.ARBDirectStateAccess;
-import org.lwjgl.opengl.ARBDrawBuffersBlend;
-import org.lwjgl.opengl.EXTShaderImageLoadStore;
-import org.lwjgl.opengl.GL;
-import org.lwjgl.opengl.GL30C;
-import org.lwjgl.opengl.GL32C;
-import org.lwjgl.opengl.GL33C;
-import org.lwjgl.opengl.GL42C;
-import org.lwjgl.opengl.GL43C;
-import org.lwjgl.opengl.GL45C;
-import org.lwjgl.opengl.GL46C;
-import org.lwjgl.opengl.NVXGPUMemoryInfo;
+import org.lwjgl.opengl.*;
 import org.lwjgl.system.MemoryUtil;
-
-import java.nio.ByteBuffer;
-import java.nio.FloatBuffer;
-import java.nio.IntBuffer;
 
 /**
  * This class is responsible for abstracting calls to OpenGL and asserting that calls are run on the render thread.
@@ -62,90 +53,90 @@ public class IrisRenderSystem {
 	}
 
 	public static void getIntegerv(int pname, int[] params) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		GL32C.glGetIntegerv(pname, params);
 	}
 
 	public static void getFloatv(int pname, float[] params) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		GL32C.glGetFloatv(pname, params);
 	}
 
 	public static void generateMipmaps(int texture, int mipmapTarget) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		dsaState.generateMipmaps(texture, mipmapTarget);
 	}
 
 	public static void bindAttributeLocation(int program, int index, CharSequence name) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		GL32C.glBindAttribLocation(program, index, name);
 	}
 
 	public static void texImage1D(int texture, int target, int level, int internalformat, int width, int border, int format, int type, @Nullable ByteBuffer pixels) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		IrisRenderSystem.bindTextureForSetup(target, texture);
 		GL30C.glTexImage1D(target, level, internalformat, width, border, format, type, pixels);
 	}
 
 	public static void texImage2D(int texture, int target, int level, int internalformat, int width, int height, int border, int format, int type, @Nullable ByteBuffer pixels) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		IrisRenderSystem.bindTextureForSetup(target, texture);
 		GL32C.glTexImage2D(target, level, internalformat, width, height, border, format, type, pixels);
 	}
 
 	public static void texImage3D(int texture, int target, int level, int internalformat, int width, int height, int depth, int border, int format, int type, @Nullable ByteBuffer pixels) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		IrisRenderSystem.bindTextureForSetup(target, texture);
 		GL30C.glTexImage3D(target, level, internalformat, width, height, depth, border, format, type, pixels);
 	}
 
 	public static void uniformMatrix4fv(int location, boolean transpose, FloatBuffer matrix) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		GL32C.glUniformMatrix4fv(location, transpose, matrix);
 	}
 
 	public static void copyTexImage2D(int target, int level, int internalFormat, int x, int y, int width, int height, int border) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		GL32C.glCopyTexImage2D(target, level, internalFormat, x, y, width, height, border);
 	}
 
 	public static void uniform1f(int location, float v0) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		GL32C.glUniform1f(location, v0);
 	}
 
 	public static void uniform2f(int location, float v0, float v1) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		GL32C.glUniform2f(location, v0, v1);
 	}
 
 	public static void uniform2i(int location, int v0, int v1) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		GL32C.glUniform2i(location, v0, v1);
 	}
 
 	public static void uniform3f(int location, float v0, float v1, float v2) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		GL32C.glUniform3f(location, v0, v1, v2);
 	}
 
 	public static void uniform3i(int location, int v0, int v1, int v2) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		GL32C.glUniform3i(location, v0, v1, v2);
 	}
 
 	public static void uniform4f(int location, float v0, float v1, float v2, float v3) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		GL32C.glUniform4f(location, v0, v1, v2, v3);
 	}
 
 	public static void uniform4i(int location, int v0, int v1, int v2, int v3) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		GL32C.glUniform4i(location, v0, v1, v2, v3);
 	}
 
 	public static void texParameteriv(int texture, int target, int pname, int[] params) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		dsaState.texParameteriv(texture, target, pname, params);
 	}
 
@@ -153,7 +144,7 @@ public class IrisRenderSystem {
 	 * Internal API for use when you don't know the target texture. Should use {@link IrisRenderSystem#texParameteriv(int, int, int, int[])} instead unless you know what you're doing!
 	 */
 	public static void texParameterivDirect(int target, int pname, int[] params) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		GL32C.glTexParameteriv(target, pname, params);
 	}
 
@@ -162,73 +153,73 @@ public class IrisRenderSystem {
 	}
 
 	public static void texParameteri(int texture, int target, int pname, int param) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		dsaState.texParameteri(texture, target, pname, param);
 	}
 
 	public static void texParameterf(int texture, int target, int pname, float param) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		dsaState.texParameterf(texture, target, pname, param);
 	}
 
 	public static String getProgramInfoLog(int program) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		return GL32C.glGetProgramInfoLog(program);
 	}
 
 	public static String getShaderInfoLog(int shader) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		return GL32C.glGetShaderInfoLog(shader);
 	}
 
 	public static void drawBuffers(int framebuffer, int[] buffers) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		dsaState.drawBuffers(framebuffer, buffers);
 	}
 
 	public static void readBuffer(int framebuffer, int buffer) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		dsaState.readBuffer(framebuffer, buffer);
 	}
 
 	public static String getActiveUniform(int program, int index, int size, IntBuffer type, IntBuffer name) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		return GL32C.glGetActiveUniform(program, index, size, type, name);
 	}
 
 	public static void readPixels(int x, int y, int width, int height, int format, int type, float[] pixels) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		GL32C.glReadPixels(x, y, width, height, format, type, pixels);
 	}
 
 	public static void bufferData(int target, float[] data, int usage) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		GL32C.glBufferData(target, data, usage);
 	}
 
 	public static int bufferStorage(int target, float[] data, int usage) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		return dsaState.bufferStorage(target, data, usage);
 	}
 
 	public static void bufferStorage(int target, long size, int flags) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		// The ARB version is identical to GL44 and redirects, so this should work on ARB as well.
 		GL45C.glBufferStorage(target, size, flags);
 	}
 
 	public static void bindBufferBase(int target, Integer index, int buffer) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		GL43C.glBindBufferBase(target, index, buffer);
 	}
 
 	public static void vertexAttrib4f(int index, float v0, float v1, float v2, float v3) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		GL32C.glVertexAttrib4f(index, v0, v1, v2, v3);
 	}
 
 	public static void detachShader(int program, int shader) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		GL32C.glDetachShader(program, shader);
 	}
 
@@ -237,12 +228,12 @@ public class IrisRenderSystem {
 	}
 
 	public static int getTexParameteri(int texture, int target, int pname) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		return dsaState.getTexParameteri(texture, target, pname);
 	}
 
 	public static void bindImageTexture(int unit, int texture, int level, boolean layered, int layer, int access, int format) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		if (GL.getCapabilities().OpenGL42 || GL.getCapabilities().GL_ARB_shader_image_load_store) {
 			GL42C.glBindImageTexture(unit, texture, level, layered, layer, access, format);
 		} else {
@@ -252,9 +243,9 @@ public class IrisRenderSystem {
 
 	public static int getMaxImageUnits() {
 		if (GL.getCapabilities().OpenGL42 || GL.getCapabilities().GL_ARB_shader_image_load_store) {
-			return GlStateManager._getInteger(GL42C.GL_MAX_IMAGE_UNITS);
+			return GL_STATE_MANAGER.glGetInteger(GL42C.GL_MAX_IMAGE_UNITS);
 		} else if (GL.getCapabilities().GL_EXT_shader_image_load_store) {
-			return GlStateManager._getInteger(EXTShaderImageLoadStore.GL_MAX_IMAGE_UNITS_EXT);
+			return GL_STATE_MANAGER.glGetInteger(EXTShaderImageLoadStore.GL_MAX_IMAGE_UNITS_EXT);
 		} else {
 			return 0;
 		}
@@ -289,7 +280,7 @@ public class IrisRenderSystem {
 	}
 
 	public static void memoryBarrier(int barriers) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 
 		if (supportsCompute) {
 			GL45C.glMemoryBarrier(barriers);
@@ -301,19 +292,19 @@ public class IrisRenderSystem {
 	}
 
 	public static void disableBufferBlend(int buffer) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		GL32C.glDisablei(GL32C.GL_BLEND, buffer);
 		((BooleanStateExtended) GlStateManagerAccessor.getBLEND().mode).setUnknownState();
 	}
 
 	public static void enableBufferBlend(int buffer) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		GL32C.glEnablei(GL32C.GL_BLEND, buffer);
 		((BooleanStateExtended) GlStateManagerAccessor.getBLEND().mode).setUnknownState();
 	}
 
 	public static void blendFuncSeparatei(int buffer, int srcRGB, int dstRGB, int srcAlpha, int dstAlpha) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		ARBDrawBuffersBlend.glBlendFuncSeparateiARB(buffer, srcRGB, dstRGB, srcAlpha, dstAlpha);
 	}
 
@@ -324,17 +315,17 @@ public class IrisRenderSystem {
 	}
 
 	public static int getUniformBlockIndex(int program, String uniformBlockName) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		return GL32C.glGetUniformBlockIndex(program, uniformBlockName);
 	}
 
 	public static void uniformBlockBinding(int program, int uniformBlockIndex, int uniformBlockBinding) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		GL32C.glUniformBlockBinding(program, uniformBlockIndex, uniformBlockBinding);
 	}
 
 	public static void setShadowProjection(Matrix4f shadowProjection) {
-		backupProjection = RenderSystem.getProjectionMatrix();
+		backupProjection = RENDER_SYSTEM.getProjectionMatrix();
 		RenderSystem.setProjectionMatrix(shadowProjection/*? if >=1.20 {*/, com.mojang.blaze3d.vertex.VertexSorting.ORTHOGRAPHIC_Z/*?}*/);
 	}
 
@@ -421,7 +412,7 @@ public class IrisRenderSystem {
 	}
 
 	public static void deleteBuffers(int glId) {
-		RenderSystem.assertOnRenderThreadOrInit();
+		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		GL43C.glDeleteBuffers(glId);
 	}
 
@@ -592,7 +583,7 @@ public class IrisRenderSystem {
 	public static class DSAUnsupported implements DSAAccess {
 		@Override
 		public void generateMipmaps(int texture, int target) {
-			GlStateManager._bindTexture(texture);
+			GL_STATE_MANAGER.bindTexture(texture);
 			GL32C.glGenerateMipmap(target);
 		}
 
@@ -616,13 +607,13 @@ public class IrisRenderSystem {
 
 		@Override
 		public void readBuffer(int framebuffer, int buffer) {
-			GlStateManager._glBindFramebuffer(GL32C.GL_FRAMEBUFFER, framebuffer);
+			GL_STATE_MANAGER.glBindFramebuffer(GL32C.GL_FRAMEBUFFER, framebuffer);
 			GL32C.glReadBuffer(buffer);
 		}
 
 		@Override
 		public void drawBuffers(int framebuffer, int[] buffers) {
-			GlStateManager._glBindFramebuffer(GL32C.GL_FRAMEBUFFER, framebuffer);
+			GL_STATE_MANAGER.glBindFramebuffer(GL32C.GL_FRAMEBUFFER, framebuffer);
 			GL32C.glDrawBuffers(buffers);
 		}
 
@@ -635,59 +626,59 @@ public class IrisRenderSystem {
 		@Override
 		public void copyTexSubImage2D(int destTexture, int target, int i, int i1, int i2, int i3, int i4, int width, int height) {
 			int previous = GlStateManagerAccessor.getTEXTURES()[GlStateManagerAccessor.getActiveTexture()].binding;
-			GlStateManager._bindTexture(destTexture);
+			GL_STATE_MANAGER.bindTexture(destTexture);
 			GL32C.glCopyTexSubImage2D(target, i, i1, i2, i3, i4, width, height);
-			GlStateManager._bindTexture(previous);
+			GL_STATE_MANAGER.bindTexture(previous);
 		}
 
 		@Override
 		public void bindTextureToUnit(int target, int unit, int texture) {
-			int activeTexture = GlStateManager._getActiveTexture();
-			GlStateManager._activeTexture(GL30C.GL_TEXTURE0 + unit);
+			int activeTexture = GL_STATE_MANAGER.getActiveTexture();
+			GL_STATE_MANAGER.glActiveTexture(GL30C.GL_TEXTURE0 + unit);
 			bindTextureForSetup(target, texture);
-			GlStateManager._activeTexture(activeTexture);
+			GL_STATE_MANAGER.glActiveTexture(activeTexture);
 		}
 
 		@Override
 		public int bufferStorage(int target, float[] data, int usage) {
-			int buffer = GlStateManager._glGenBuffers();
-			GlStateManager._glBindBuffer(target, buffer);
+			int buffer = GL_STATE_MANAGER.glGenBuffers();
+			GL_STATE_MANAGER.glBindBuffer(target, buffer);
 			bufferData(target, data, usage);
-			GlStateManager._glBindBuffer(target, 0);
+			GL_STATE_MANAGER.glBindBuffer(target, 0);
 
 			return buffer;
 		}
 
 		@Override
 		public void blitFramebuffer(int source, int dest, int offsetX, int offsetY, int width, int height, int offsetX2, int offsetY2, int width2, int height2, int bufferChoice, int filter) {
-			GlStateManager._glBindFramebuffer(GL32C.GL_READ_FRAMEBUFFER, source);
-			GlStateManager._glBindFramebuffer(GL32C.GL_DRAW_FRAMEBUFFER, dest);
+			GL_STATE_MANAGER.glBindFramebuffer(GL32C.GL_READ_FRAMEBUFFER, source);
+			GL_STATE_MANAGER.glBindFramebuffer(GL32C.GL_DRAW_FRAMEBUFFER, dest);
 			GL32C.glBlitFramebuffer(offsetX, offsetY, width, height, offsetX2, offsetY2, width2, height2, bufferChoice, filter);
 		}
 
 		@Override
 		public void framebufferTexture2D(int fb, int fbtarget, int attachment, int target, int texture, int levels) {
-			GlStateManager._glBindFramebuffer(fbtarget, fb);
+			GL_STATE_MANAGER.glBindFramebuffer(fbtarget, fb);
 			GL32C.glFramebufferTexture2D(fbtarget, attachment, target, texture, levels);
 		}
 
 		@Override
 		public int createFramebuffer() {
-			int framebuffer = GlStateManager.glGenFramebuffers();
-			GlStateManager._glBindFramebuffer(GL32C.GL_FRAMEBUFFER, framebuffer);
+			int framebuffer = GL_STATE_MANAGER.glGenFramebuffers();
+			GL_STATE_MANAGER.glBindFramebuffer(GL32C.GL_FRAMEBUFFER, framebuffer);
 			return framebuffer;
 		}
 
 		@Override
 		public int createTexture(int target) {
-			int texture = GlStateManager._genTexture();
-			GlStateManager._bindTexture(texture);
+			int texture = GL_STATE_MANAGER.glGenTextures();
+			GL_STATE_MANAGER.bindTexture(texture);
 			return texture;
 		}
 
 		@Override
 		public int createBuffers() {
-			int value = GlStateManager._glGenBuffers();
+			int value = GL_STATE_MANAGER.glGenBuffers();
 			return value;
 		}
 	}
@@ -703,8 +694,8 @@ public class IrisRenderSystem {
 			}
 		} else {
 			for (int binding : bindings) {
-				GlStateManager._activeTexture(startingTexture);
-				GlStateManager._bindTexture(binding);
+				GL_STATE_MANAGER.glActiveTexture(startingTexture);
+				GL_STATE_MANAGER.bindTexture(binding);
 				startingTexture++;
 			}
 		}

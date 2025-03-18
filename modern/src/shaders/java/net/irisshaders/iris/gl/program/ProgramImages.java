@@ -1,16 +1,17 @@
 package net.irisshaders.iris.gl.program;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.IntSupplier;
+
+import static com.mitchej123.glsm.GLStateManagerService.GL_STATE_MANAGER;
+import static com.mitchej123.glsm.RenderSystemService.RENDER_SYSTEM;
+
 import com.google.common.collect.ImmutableList;
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.irisshaders.iris.gl.image.ImageBinding;
 import net.irisshaders.iris.gl.image.ImageHolder;
 import net.irisshaders.iris.gl.image.ImageLimits;
 import net.irisshaders.iris.gl.texture.InternalTextureFormat;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.IntSupplier;
 
 public class ProgramImages {
 	private final ImmutableList<ImageBinding> imageBindings;
@@ -28,7 +29,7 @@ public class ProgramImages {
 	public void update() {
 		if (initializer != null) {
 			for (GlUniform1iCall call : initializer) {
-				RenderSystem.glUniform1i(call.location(), call.value());
+                RENDER_SYSTEM.glUniform1i(call.location(), call.value());
 			}
 
 			initializer = null;
@@ -60,12 +61,12 @@ public class ProgramImages {
 
 		@Override
 		public boolean hasImage(String name) {
-			return GlStateManager._glGetUniformLocation(program, name) != -1;
+			return GL_STATE_MANAGER.glGetUniformLocation(program, name) != -1;
 		}
 
 		@Override
 		public void addTextureImage(IntSupplier textureID, InternalTextureFormat internalFormat, String name) {
-			int location = GlStateManager._glGetUniformLocation(program, name);
+			int location = GL_STATE_MANAGER.glGetUniformLocation(program, name);
 
 			if (location == -1) {
 				return;

@@ -1,11 +1,12 @@
 package net.irisshaders.iris.uniforms;
 
+import static com.mitchej123.glsm.RenderSystemService.RENDER_SYSTEM;
+import static net.irisshaders.iris.gl.uniform.UniformUpdateFrequency.PER_FRAME;
+
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.irisshaders.iris.gl.state.FogMode;
 import net.irisshaders.iris.gl.uniform.DynamicUniformHolder;
 import org.joml.Vector4f;
-
-import static net.irisshaders.iris.gl.uniform.UniformUpdateFrequency.PER_FRAME;
 
 /**
  * Internal Iris uniforms that are not directly accessible by shaders.
@@ -18,7 +19,7 @@ public class IrisInternalUniforms {
 	public static void addFogUniforms(DynamicUniformHolder uniforms, FogMode fogMode) {
 		uniforms
 			.uniform4f(PER_FRAME, "iris_FogColor", () -> {
-				float[] fogColor = RenderSystem.getShaderFogColor();
+				float[] fogColor = RENDER_SYSTEM.getShaderFogColor();
 				return new Vector4f(fogColor[0], fogColor[1], fogColor[2], fogColor[3]);
 			});
 

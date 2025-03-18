@@ -2,7 +2,10 @@
 
 package net.irisshaders.iris.gl.shader;
 
-import com.mojang.blaze3d.platform.GlStateManager;
+import java.util.Locale;
+
+import static com.mitchej123.glsm.GLStateManagerService.GL_STATE_MANAGER;
+
 import net.irisshaders.iris.gl.GlResource;
 import net.irisshaders.iris.gl.IrisRenderSystem;
 import org.apache.logging.log4j.LogManager;
@@ -10,8 +13,6 @@ import org.apache.logging.log4j.Logger;
 import org.embeddedt.embeddium.impl.gl.debug.GLDebug;
 import org.lwjgl.opengl.GL20C;
 import org.lwjgl.opengl.KHRDebug;
-
-import java.util.Locale;
 
 /**
  * A compiled OpenGL shader object.
@@ -28,9 +29,9 @@ public class GlShader extends GlResource {
 	}
 
 	private static int createShader(ShaderType type, String name, String src) {
-		int handle = GlStateManager.glCreateShader(type.id);
+		int handle = GL_STATE_MANAGER.glCreateShader(type.id);
 		ShaderWorkarounds.safeShaderSource(handle, src);
-		GlStateManager.glCompileShader(handle);
+		GL_STATE_MANAGER.glCompileShader(handle);
 
 		GLDebug.nameObject(KHRDebug.GL_SHADER, handle, name + "(" + type.name().toLowerCase(Locale.ROOT) + ")");
 
@@ -40,7 +41,7 @@ public class GlShader extends GlResource {
 			LOGGER.warn("Shader compilation log for " + name + ": " + log);
 		}
 
-		int result = GlStateManager.glGetShaderi(handle, GL20C.GL_COMPILE_STATUS);
+		int result = GL_STATE_MANAGER.glGetShaderi(handle, GL20C.GL_COMPILE_STATUS);
 
 		if (result != GL20C.GL_TRUE) {
 			throw new ShaderCompileException(name, log);
@@ -59,6 +60,6 @@ public class GlShader extends GlResource {
 
 	@Override
 	protected void destroyInternal() {
-		GlStateManager.glDeleteShader(this.getGlId());
+		GL_STATE_MANAGER.glDeleteShader(this.getGlId());
 	}
 }

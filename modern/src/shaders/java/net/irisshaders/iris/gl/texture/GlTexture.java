@@ -1,6 +1,10 @@
 package net.irisshaders.iris.gl.texture;
 
-import com.mojang.blaze3d.platform.GlStateManager;
+import java.nio.ByteBuffer;
+import java.util.function.IntSupplier;
+
+import static com.mitchej123.glsm.GLStateManagerService.GL_STATE_MANAGER;
+
 import net.irisshaders.iris.gl.GlResource;
 import net.irisshaders.iris.gl.IrisRenderSystem;
 import net.irisshaders.iris.shaderpack.texture.TextureFilteringData;
@@ -10,14 +14,11 @@ import org.lwjgl.opengl.GL20C;
 import org.lwjgl.opengl.GL30C;
 import org.lwjgl.system.MemoryUtil;
 
-import java.nio.ByteBuffer;
-import java.util.function.IntSupplier;
-
 public class GlTexture extends GlResource implements TextureAccess {
 	private final TextureType target;
 
 	public GlTexture(TextureType target, int sizeX, int sizeY, int sizeZ, int internalFormat, int format, int pixelType, byte[] pixels, TextureFilteringData filteringData) {
-		super(GlStateManager._genTexture());
+		super(GL_STATE_MANAGER.glGenTextures());
 		IrisRenderSystem.bindTextureForSetup(target.getGlType(), getGlId());
 
 		TextureUploadHelper.resetTextureUploadState();
@@ -72,6 +73,6 @@ public class GlTexture extends GlResource implements TextureAccess {
 
 	@Override
 	protected void destroyInternal() {
-		GlStateManager._deleteTexture(getGlId());
+		GL_STATE_MANAGER.glDeleteTextures(getGlId());
 	}
 }

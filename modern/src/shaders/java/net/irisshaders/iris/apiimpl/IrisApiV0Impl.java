@@ -15,7 +15,6 @@ import java.nio.ByteBuffer;
 import java.util.function.IntFunction;
 
 public class IrisApiV0Impl implements IrisApi {
-	public static final IrisApiV0Impl INSTANCE = new IrisApiV0Impl();
 	private static final IrisApiV0ConfigImpl CONFIG = new IrisApiV0ConfigImpl();
 
 	@Override

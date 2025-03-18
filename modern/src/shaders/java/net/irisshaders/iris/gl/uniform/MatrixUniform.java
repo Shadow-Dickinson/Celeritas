@@ -1,12 +1,13 @@
 package net.irisshaders.iris.gl.uniform;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import java.nio.FloatBuffer;
+import java.util.function.Supplier;
+
+import static com.mitchej123.glsm.RenderSystemService.RENDER_SYSTEM;
+
 import net.irisshaders.iris.gl.state.ValueUpdateNotifier;
 import org.joml.Matrix4f;
 import org.lwjgl.BufferUtils;
-
-import java.nio.FloatBuffer;
-import java.util.function.Supplier;
 
 public class MatrixUniform extends Uniform {
 	private final FloatBuffer buffer = BufferUtils.createFloatBuffer(16);
@@ -45,7 +46,7 @@ public class MatrixUniform extends Uniform {
 			cachedValue.get(buffer);
 			buffer.rewind();
 
-			RenderSystem.glUniformMatrix4(location, false, buffer);
+			RENDER_SYSTEM.glUniformMatrix4(location, false, buffer);
 		}
 	}
 }

@@ -1,6 +1,9 @@
 package net.irisshaders.iris.targets;
 
-import com.mojang.blaze3d.platform.GlStateManager;
+import java.nio.ByteBuffer;
+
+import static com.mitchej123.glsm.GLStateManagerService.GL_STATE_MANAGER;
+
 import net.irisshaders.iris.gl.IrisRenderSystem;
 import net.irisshaders.iris.gl.texture.InternalTextureFormat;
 import net.irisshaders.iris.gl.texture.PixelFormat;
@@ -10,8 +13,6 @@ import org.joml.Vector2i;
 import org.lwjgl.opengl.GL11C;
 import org.lwjgl.opengl.GL13C;
 import org.lwjgl.opengl.GL43C;
-
-import java.nio.ByteBuffer;
 
 public class RenderTarget {
 	private static final ByteBuffer NULL_BUFFER = null;
@@ -35,7 +36,7 @@ public class RenderTarget {
 		this.height = builder.height;
 
 		int[] textures = new int[2];
-		GlStateManager._genTextures(textures);
+		GL_STATE_MANAGER.glGenTextures(textures);
 
 		this.mainTexture = textures[0];
 		this.altTexture = textures[1];
@@ -51,7 +52,7 @@ public class RenderTarget {
 
 		// Clean up after ourselves
 		// This is strictly defensive to ensure that other buggy code doesn't tamper with our textures
-		GlStateManager._bindTexture(0);
+		GL_STATE_MANAGER.bindTexture(0);
 	}
 
 	public static Builder builder() {
@@ -115,7 +116,7 @@ public class RenderTarget {
 		requireValid();
 		isValid = false;
 
-		GlStateManager._deleteTextures(new int[]{mainTexture, altTexture});
+		GL_STATE_MANAGER.glDeleteTextures(new int[]{mainTexture, altTexture});
 	}
 
 	private void requireValid() {
