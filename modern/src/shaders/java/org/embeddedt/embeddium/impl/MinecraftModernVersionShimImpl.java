@@ -1,10 +1,10 @@
 package org.embeddedt.embeddium.impl;
 
-import com.mitchej123.glsm.MinecraftVersionShimService;
+import org.embeddedt.embeddium.compat.mc.MinecraftVersionShimService;
 import net.minecraft.client.Minecraft;
 import org.embeddedt.embeddium.impl.loader.common.EarlyLoaderServices;
 
-public class MinecraftModernVersionShim implements MinecraftVersionShimService {
+public class MinecraftModernVersionShimImpl implements MinecraftVersionShimService {
     @Override
     public boolean getSmartCull() {
         return Minecraft.getInstance().smartCull;

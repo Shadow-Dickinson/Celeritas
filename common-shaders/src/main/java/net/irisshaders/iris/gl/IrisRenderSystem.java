@@ -5,7 +5,7 @@ import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 
 import static com.mitchej123.glsm.GLStateManagerService.GL_STATE_MANAGER;
-import static com.mitchej123.glsm.MinecraftVersionShimService.MINECRAFT_SHIM;
+import static org.embeddedt.embeddium.compat.mc.MinecraftVersionShimService.MINECRAFT_SHIM;
 import static com.mitchej123.glsm.RenderSystemService.RENDER_SYSTEM;
 import static net.irisshaders.iris.IrisLogging.IRIS_LOGGER;
 

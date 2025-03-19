@@ -1,6 +1,5 @@
 package net.irisshaders.iris.shaderpack.option;
 
-import net.irisshaders.iris.Iris;
 import net.irisshaders.iris.IrisLogging;
 import net.irisshaders.iris.shaderpack.option.values.OptionValues;
 import org.jetbrains.annotations.Nullable;
@@ -12,6 +11,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiConsumer;
+
+import static net.irisshaders.iris.IrisLogging.IRIS_LOGGER;
 
 public class ProfileSet {
 	private final LinkedHashMap<String, Profile> orderedProfiles; // The order that profiles should cycle through
@@ -78,7 +79,7 @@ public class ProfileSet {
 			} else if (optionSet.isBooleanOption(option)) {
 				builder.option(option, "true");
 			} else {
-				Iris.logger.warn("Invalid pack option: " + option);
+				IRIS_LOGGER.warn("Invalid pack option: " + option);
 			}
 		}
 

@@ -1,8 +1,8 @@
 package net.irisshaders.iris.shaderpack.properties;
 
-import net.irisshaders.iris.Iris;
-
 import java.util.Optional;
+
+import static net.irisshaders.iris.IrisLogging.IRIS_LOGGER;
 
 public enum ParticleRenderingSettings {
 	BEFORE,
@@ -13,7 +13,7 @@ public enum ParticleRenderingSettings {
 		try {
 			return Optional.of(ParticleRenderingSettings.valueOf(name));
 		} catch (IllegalArgumentException e) {
-			Iris.logger.warn("Invalid particle rendering settings! " + name);
+			IRIS_LOGGER.warn("Invalid particle rendering settings! " + name);
 			return Optional.empty();
 		}
 	}

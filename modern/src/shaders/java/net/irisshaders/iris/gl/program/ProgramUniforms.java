@@ -4,7 +4,7 @@ import java.nio.IntBuffer;
 import java.util.*;
 
 import static com.mitchej123.glsm.GLStateManagerService.GL_STATE_MANAGER;
-import static com.mitchej123.glsm.MinecraftVersionShimService.MINECRAFT_SHIM;
+import static org.embeddedt.embeddium.compat.mc.MinecraftVersionShimService.MINECRAFT_SHIM;
 
 import com.google.common.collect.ImmutableList;
 import net.irisshaders.iris.Iris;

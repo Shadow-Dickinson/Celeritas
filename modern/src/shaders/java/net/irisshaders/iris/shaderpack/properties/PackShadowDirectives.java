@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import net.irisshaders.iris.Iris;
+import net.irisshaders.iris.IrisConstants;
 import net.irisshaders.iris.gl.texture.InternalTextureFormat;
 import net.irisshaders.iris.helpers.OptionalBoolean;
 import net.irisshaders.iris.shaderpack.parsing.DirectiveHolder;
@@ -12,13 +13,8 @@ import org.joml.Vector4f;
 import java.util.Optional;
 
 public class PackShadowDirectives {
-	// Bump this up if you want more shadow color buffers!
-	// This is currently set at 2 for ShadersMod / OptiFine parity but can theoretically be bumped up to 8.
-	// TODO: Make this configurable?
-	public static final int MAX_SHADOW_COLOR_BUFFERS_IRIS = 8;
-	public static final int MAX_SHADOW_COLOR_BUFFERS_OF = 2;
 
-	private final OptionalBoolean shadowEnabled;
+    private final OptionalBoolean shadowEnabled;
 	private final OptionalBoolean dhShadowEnabled;
 	private final boolean shouldRenderTerrain;
 	private final boolean shouldRenderTranslucent;
@@ -330,7 +326,7 @@ public class PackShadowDirectives {
 	}
 
 	private void acceptBufferDirectives(DirectiveHolder directives, Int2ObjectMap<SamplingSettings> settings) {
-		for (int i = 0; i < PackShadowDirectives.MAX_SHADOW_COLOR_BUFFERS_IRIS; i++) {
+		for (int i = 0; i < IrisConstants.MAX_SHADOW_COLOR_BUFFERS_IRIS; i++) {
 			String bufferName = "shadowcolor" + i;
 			int finalI = i;
 			directives.acceptConstStringDirective(bufferName + "Format", format -> {

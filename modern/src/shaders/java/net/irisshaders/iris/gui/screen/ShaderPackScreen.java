@@ -24,7 +24,6 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.FormattedCharSequence;
-import org.embeddedt.embeddium.impl.util.PlatformUtil;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
@@ -41,6 +40,9 @@ import java.util.Optional;
 import java.util.Properties;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+
+import static org.embeddedt.embeddium.compat.mc.PlatformUtilService.PLATFORM_UTIL;
+
 
 public class ShaderPackScreen extends Screen implements HudHideable {
 	/**
@@ -80,7 +82,7 @@ public class ShaderPackScreen extends Screen implements HudHideable {
 
 		String irisName = IrisConstants.MODNAME + " " + Iris.getVersion();
 
-		if (PlatformUtil.isDevelopmentEnvironment()) {
+		if (PLATFORM_UTIL.isDevelopmentEnvironment()) {
 			this.developmentComponent = Component.literal("Development Environment").withStyle(ChatFormatting.GOLD);
 		}
 

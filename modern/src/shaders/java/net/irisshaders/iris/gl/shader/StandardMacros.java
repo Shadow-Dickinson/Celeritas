@@ -6,14 +6,14 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static com.mitchej123.glsm.GLStateManagerService.GL_STATE_MANAGER;
-import static com.mitchej123.glsm.MinecraftVersionShimService.MINECRAFT_SHIM;
+import static org.embeddedt.embeddium.compat.mc.MinecraftVersionShimService.MINECRAFT_SHIM;
 import static org.embeddedt.embeddium.compat.dh.DHCompatService.DH_COMPAT;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.platform.GlUtil;
 import net.irisshaders.iris.Iris;
+import net.irisshaders.iris.IrisConstants;
 import net.irisshaders.iris.helpers.StringPair;
-import net.irisshaders.iris.pathways.HandRenderer;
 import net.irisshaders.iris.pipeline.WorldRenderingPhase;
 import net.irisshaders.iris.texture.format.TextureFormat;
 import net.irisshaders.iris.texture.format.TextureFormatLoader;
@@ -77,7 +77,7 @@ public class StandardMacros {
 		define(standardDefines, "MC_SPECULAR_MAP");
 		define(standardDefines, "MC_RENDER_QUALITY", "1.0");
 		define(standardDefines, "MC_SHADOW_QUALITY", "1.0");
-		define(standardDefines, "MC_HAND_DEPTH", Float.toString(HandRenderer.DEPTH));
+		define(standardDefines, "MC_HAND_DEPTH", Float.toString(IrisConstants.DEPTH));
 
 		TextureFormat textureFormat = TextureFormatLoader.getFormat();
 		if (textureFormat != null) {

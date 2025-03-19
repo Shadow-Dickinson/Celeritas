@@ -1,10 +1,11 @@
 package net.irisshaders.iris.shaderpack.option.values;
 
-import net.irisshaders.iris.Iris;
 import net.irisshaders.iris.helpers.OptionalBoolean;
 import net.irisshaders.iris.shaderpack.option.OptionSet;
 
 import java.util.Optional;
+
+import static net.irisshaders.iris.IrisLogging.IRIS_LOGGER;
 
 public interface OptionValues {
 	OptionalBoolean getBooleanValue(String name);
@@ -14,7 +15,7 @@ public interface OptionValues {
 	default boolean getBooleanValueOrDefault(String name) {
 		return getBooleanValue(name).orElseGet(() -> {
 			if (!getOptionSet().getBooleanOptions().containsKey(name)) {
-				Iris.logger.warn("Tried to get boolean value for unknown option: " + name + ", defaulting to true!");
+				IRIS_LOGGER.warn("Tried to get boolean value for unknown option: " + name + ", defaulting to true!");
 				return true;
 			}
 			return getOptionSet().getBooleanOptions().get(name).getOption().getDefaultValue();

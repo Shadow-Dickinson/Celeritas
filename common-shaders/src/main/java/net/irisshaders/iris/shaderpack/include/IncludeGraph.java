@@ -2,7 +2,6 @@ package net.irisshaders.iris.shaderpack.include;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
-import net.irisshaders.iris.Iris;
 import net.irisshaders.iris.shaderpack.error.RusticError;
 import net.irisshaders.iris.shaderpack.transform.line.LineTransform;
 
@@ -18,6 +17,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
+
+import static net.irisshaders.iris.IrisLogging.IRIS_LOGGER;
 
 /**
  * A directed graph data structure that holds the loaded source of all shader programs
@@ -196,7 +197,7 @@ public class IncludeGraph {
 						""");
 
 				// TODO: Expose this to the caller (more semantic error handling)
-				Iris.logger.error(error.toString());
+				IRIS_LOGGER.error(error.toString());
 
 				throw new IllegalStateException("Cycle detected in #include graph, see previous messages for details");
 			}

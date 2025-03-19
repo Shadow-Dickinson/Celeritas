@@ -31,7 +31,6 @@ import net.irisshaders.iris.shaderpack.option.ShaderPackOptions;
 import net.irisshaders.iris.shaderpack.preprocessor.PropertiesPreprocessor;
 import net.irisshaders.iris.shaderpack.texture.TextureStage;
 import net.irisshaders.iris.uniforms.custom.CustomUniforms;
-import org.embeddedt.embeddium.impl.util.PlatformUtil;
 
 import java.io.IOException;
 import java.io.StringReader;
@@ -48,6 +47,8 @@ import java.util.Optional;
 import java.util.Properties;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+
+import static org.embeddedt.embeddium.compat.mc.PlatformUtilService.PLATFORM_UTIL;
 
 /**
  * The parsed representation of the shaders.properties file. This class is not meant to be stored permanently, rather
@@ -126,8 +127,8 @@ public class ShaderProperties {
 
 		if (Iris.getIrisConfig().areDebugOptionsEnabled()) {
 			try {
-				Files.writeString(PlatformUtil.getGameDir().resolve("preprocessed.properties"), preprocessedContents);
-				Files.writeString(PlatformUtil.getGameDir().resolve("original.properties"), contents);
+				Files.writeString(PLATFORM_UTIL.getGameDir().resolve("preprocessed.properties"), preprocessedContents);
+				Files.writeString(PLATFORM_UTIL.getGameDir().resolve("original.properties"), contents);
 			} catch (IOException e) {
 				throw new RuntimeException(e);
 			}

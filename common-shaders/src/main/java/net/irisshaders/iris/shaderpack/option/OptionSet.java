@@ -1,10 +1,11 @@
 package net.irisshaders.iris.shaderpack.option;
 
 import com.google.common.collect.ImmutableMap;
-import net.irisshaders.iris.Iris;
 
 import java.util.HashMap;
 import java.util.Map;
+
+import static net.irisshaders.iris.IrisLogging.IRIS_LOGGER;
 
 public class OptionSet {
 	private final ImmutableMap<String, MergedBooleanOption> booleanOptions;
@@ -69,7 +70,7 @@ public class OptionSet {
 
 				if (merged == null) {
 					// TODO: Warn about ambiguous options better
-					Iris.logger.warn("Ignoring ambiguous boolean option " + option.getName());
+					IRIS_LOGGER.warn("Ignoring ambiguous boolean option " + option.getName());
 					booleanOptions.remove(option.getName());
 					return;
 				}
@@ -95,7 +96,7 @@ public class OptionSet {
 
 				if (merged == null) {
 					// TODO: Warn about ambiguous options better
-					Iris.logger.warn("Ignoring ambiguous string option " + option.getName());
+					IRIS_LOGGER.warn("Ignoring ambiguous string option " + option.getName());
 					stringOptions.remove(option.getName());
 					return;
 				}

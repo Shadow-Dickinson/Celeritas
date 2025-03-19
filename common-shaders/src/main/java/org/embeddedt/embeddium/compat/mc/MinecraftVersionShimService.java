@@ -1,7 +1,10 @@
-package com.mitchej123.glsm;
+package org.embeddedt.embeddium.compat.mc;
 
 import java.util.ServiceLoader;
 
+/**
+ * Service for providing version-specific Minecraft functionality.
+ */
 public interface MinecraftVersionShimService {
     MinecraftVersionShimService MINECRAFT_SHIM = ServiceLoader.load(MinecraftVersionShimService.class).findFirst().orElseThrow();
 
