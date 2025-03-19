@@ -4,6 +4,7 @@ import java.nio.IntBuffer;
 import java.util.*;
 
 import static com.mitchej123.glsm.GLStateManagerService.GL_STATE_MANAGER;
+import static com.mitchej123.glsm.MinecraftVersionShimService.MINECRAFT_SHIM;
 
 import com.google.common.collect.ImmutableList;
 import net.irisshaders.iris.Iris;
@@ -15,7 +16,6 @@ import net.irisshaders.iris.gl.uniform.UniformHolder;
 import net.irisshaders.iris.gl.uniform.UniformUpdateFrequency;
 import net.irisshaders.iris.parsing.UniformType;
 import net.irisshaders.iris.uniforms.SystemTimeUniforms;
-import net.minecraft.client.Minecraft;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.ARBShaderImageLoadStore;
 import org.lwjgl.opengl.GL20C;
@@ -41,11 +41,7 @@ public class ProgramUniforms {
 	}
 
 	private static long getCurrentTick() {
-		if (Minecraft.getInstance().level == null) {
-			return 0L;
-		} else {
-			return Minecraft.getInstance().level.getGameTime();
-		}
+        return MINECRAFT_SHIM.getCurrentTiick();
 	}
 
 	public static void clearActiveUniforms() {

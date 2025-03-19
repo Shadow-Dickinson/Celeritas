@@ -76,10 +76,13 @@ public interface GLStateManagerService {
     void bindTexture(int texture); // Non-standard signature
 
     int getActiveTexture(); // Mojang Addition
+    int getBoundTexture(int internalUnit); // Mojang Addition
+    int getActiveBoundTexture(); // Mojang Addition
 
     boolean getDepthStateMask();
     boolean isBlendEnabled();
     BlendMode getBlendMode();
     ColorMask getColorMask();
 
+    void setBoundTexture(int unit, int texture);
 }

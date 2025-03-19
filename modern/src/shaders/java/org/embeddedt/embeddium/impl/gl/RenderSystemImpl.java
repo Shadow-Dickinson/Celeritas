@@ -4,6 +4,8 @@ import java.nio.FloatBuffer;
 
 import com.mitchej123.glsm.RenderSystemService;
 import com.mojang.blaze3d.systems.RenderSystem;
+import net.irisshaders.iris.mixin.GlStateManagerAccessor;
+import org.embeddedt.embeddium.compat.BooleanStateExtended;
 import org.joml.Matrix4f;
 
 public class RenderSystemImpl implements RenderSystemService {
@@ -30,6 +32,11 @@ public class RenderSystemImpl implements RenderSystemService {
     @Override
     public void disableBlend() {
         RenderSystem.disableBlend();
+    }
+
+    @Override
+    public void setUnknownBlendState() {
+        ((BooleanStateExtended) GlStateManagerAccessor.getBLEND().mode).setUnknownState();
     }
 
     @Override
@@ -130,5 +137,15 @@ public class RenderSystemImpl implements RenderSystemService {
     @Override
     public Matrix4f getProjectionMatrix() {
         return RenderSystem.getProjectionMatrix();
+    }
+
+    @Override
+    public void setProjectionMatrixOrth(Matrix4f projectionMatrix) {
+        RenderSystem.setProjectionMatrix(projectionMatrix/*? if >=1.20 {*/, com.mojang.blaze3d.vertex.VertexSorting.ORTHOGRAPHIC_Z/*?}*/);
+    }
+
+    @Override
+    public void setProjectionMatrixOrigin(Matrix4f projectionMatrix) {
+        RenderSystem.setProjectionMatrix(projectionMatrix/*? if >=1.20 {*/, com.mojang.blaze3d.vertex.VertexSorting.DISTANCE_TO_ORIGIN/*?}*/);
     }
 }

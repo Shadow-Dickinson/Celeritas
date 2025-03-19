@@ -3,7 +3,6 @@ package net.irisshaders.iris.gl.buffer;
 import static com.mitchej123.glsm.GLStateManagerService.GL_STATE_MANAGER;
 
 import net.irisshaders.iris.gl.IrisRenderSystem;
-import org.embeddedt.embeddium.impl.gl.debug.GLDebug;
 import org.lwjgl.opengl.GL43C;
 
 // Do not extend GlResource, this is immutable.
@@ -14,7 +13,7 @@ public class ShaderStorageBuffer {
 
 	public ShaderStorageBuffer(int index, ShaderStorageInfo info) {
 		this.id = IrisRenderSystem.createBuffers();
-		GLDebug.nameObject(GL43C.GL_BUFFER, id, "SSBO " + index);
+//		GLDebug.nameObject(GL43C.GL_BUFFER, id, "SSBO " + index);
 		this.index = index;
 		this.info = info;
 	}

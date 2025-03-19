@@ -1,4 +1,4 @@
-package net.irisshaders.iris.gl;
+package org.embeddedt.embeddium.compat;
 
 public interface BooleanStateExtended {
 	void setUnknownState();

@@ -8,7 +8,6 @@ import net.irisshaders.iris.gl.texture.InternalTextureFormat;
 import net.irisshaders.iris.gl.texture.PixelFormat;
 import net.irisshaders.iris.gl.texture.PixelType;
 import net.irisshaders.iris.gl.texture.TextureType;
-import org.embeddedt.embeddium.impl.gl.debug.GLDebug;
 import org.lwjgl.opengl.*;
 
 public class GlImage extends GlResource {
@@ -31,7 +30,7 @@ public class GlImage extends GlResource {
 		this.pixelType = pixelType;
 		this.clear = clear;
 
-		GLDebug.nameObject(GL43C.GL_TEXTURE, getGlId(), name);
+//		GLDebug.nameObject(GL43C.GL_TEXTURE, getGlId(), name);
 
 		IrisRenderSystem.bindTextureForSetup(target.getGlType(), getGlId());
 		target.apply(getGlId(), width, height, depth, internalFormat.getGlFormat(), format.getGlFormat(), pixelType.getGlFormat(), null);

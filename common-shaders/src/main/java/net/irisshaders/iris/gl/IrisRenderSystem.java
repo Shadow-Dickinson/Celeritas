@@ -5,13 +5,11 @@ import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 
 import static com.mitchej123.glsm.GLStateManagerService.GL_STATE_MANAGER;
+import static com.mitchej123.glsm.MinecraftVersionShimService.MINECRAFT_SHIM;
 import static com.mitchej123.glsm.RenderSystemService.RENDER_SYSTEM;
+import static net.irisshaders.iris.IrisLogging.IRIS_LOGGER;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import net.irisshaders.iris.Iris;
 import net.irisshaders.iris.gl.sampler.SamplerLimits;
-import net.irisshaders.iris.mixin.GlStateManagerAccessor;
-import net.minecraft.client.Minecraft;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3i;
@@ -35,13 +33,13 @@ public class IrisRenderSystem {
 	public static void initRenderer() {
 		if (GL.getCapabilities().OpenGL45) {
 			dsaState = new DSACore();
-			Iris.logger.info("OpenGL 4.5 detected, enabling DSA.");
+			IRIS_LOGGER.info("OpenGL 4.5 detected, enabling DSA.");
 		} else if (GL.getCapabilities().GL_ARB_direct_state_access) {
 			dsaState = new DSAARB();
-			Iris.logger.info("ARB_direct_state_access detected, enabling DSA.");
+			IRIS_LOGGER.info("ARB_direct_state_access detected, enabling DSA.");
 		} else {
 			dsaState = new DSAUnsupported();
-			Iris.logger.info("DSA support not detected.");
+			IRIS_LOGGER.info("DSA support not detected.");
 		}
 
 		hasMultibind = GL.getCapabilities().OpenGL45 || GL.getCapabilities().GL_ARB_multi_bind;
@@ -294,13 +292,13 @@ public class IrisRenderSystem {
 	public static void disableBufferBlend(int buffer) {
 		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		GL32C.glDisablei(GL32C.GL_BLEND, buffer);
-		((BooleanStateExtended) GlStateManagerAccessor.getBLEND().mode).setUnknownState();
+        RENDER_SYSTEM.setUnknownBlendState();
 	}
 
 	public static void enableBufferBlend(int buffer) {
 		RENDER_SYSTEM.assertOnRenderThreadOrInit();
 		GL32C.glEnablei(GL32C.GL_BLEND, buffer);
-		((BooleanStateExtended) GlStateManagerAccessor.getBLEND().mode).setUnknownState();
+        RENDER_SYSTEM.setUnknownBlendState();
 	}
 
 	public static void blendFuncSeparatei(int buffer, int srcRGB, int dstRGB, int srcAlpha, int dstAlpha) {
@@ -326,11 +324,11 @@ public class IrisRenderSystem {
 
 	public static void setShadowProjection(Matrix4f shadowProjection) {
 		backupProjection = RENDER_SYSTEM.getProjectionMatrix();
-		RenderSystem.setProjectionMatrix(shadowProjection/*? if >=1.20 {*/, com.mojang.blaze3d.vertex.VertexSorting.ORTHOGRAPHIC_Z/*?}*/);
+        RENDER_SYSTEM.setProjectionMatrixOrth(shadowProjection);
 	}
 
 	public static void restorePlayerProjection() {
-		RenderSystem.setProjectionMatrix(backupProjection/*? if >=1.20 {*/, com.mojang.blaze3d.vertex.VertexSorting.DISTANCE_TO_ORIGIN/*?}*/);
+        RENDER_SYSTEM.setProjectionMatrixOrigin(backupProjection);
 		backupProjection = null;
 	}
 
@@ -448,12 +446,12 @@ public class IrisRenderSystem {
     private static boolean cullingState;
 
     public static void backupAndDisableCullingState(boolean b) {
-        cullingState = Minecraft.getInstance().smartCull;
-        Minecraft.getInstance().smartCull = Minecraft.getInstance().smartCull && !b;
+        cullingState = MINECRAFT_SHIM.getSmartCull();
+        MINECRAFT_SHIM.setSmartCull(cullingState && !b);
     }
 
     public static void restoreCullingState() {
-        Minecraft.getInstance().smartCull = cullingState;
+        MINECRAFT_SHIM.setSmartCull(cullingState);
         cullingState = true;
     }
 
@@ -537,14 +535,14 @@ public class IrisRenderSystem {
 
 		@Override
 		public void bindTextureToUnit(int target, int unit, int texture) {
-			if (GlStateManagerAccessor.getTEXTURES()[unit].binding == texture) {
+			if (GL_STATE_MANAGER.getBoundTexture(unit) == texture) {
 				return;
 			}
 
 			ARBDirectStateAccess.glBindTextureUnit(unit, texture);
 
 			// Manually fix GLStateManager bindings...
-			GlStateManagerAccessor.getTEXTURES()[unit].binding = texture;
+            GL_STATE_MANAGER.setBoundTexture(unit, texture);
 		}
 
 		@Override
@@ -625,7 +623,7 @@ public class IrisRenderSystem {
 
 		@Override
 		public void copyTexSubImage2D(int destTexture, int target, int i, int i1, int i2, int i3, int i4, int width, int height) {
-			int previous = GlStateManagerAccessor.getTEXTURES()[GlStateManagerAccessor.getActiveTexture()].binding;
+			int previous = GL_STATE_MANAGER.getActiveBoundTexture();
 			GL_STATE_MANAGER.bindTexture(destTexture);
 			GL32C.glCopyTexSubImage2D(target, i, i1, i2, i3, i4, width, height);
 			GL_STATE_MANAGER.bindTexture(previous);

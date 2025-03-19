@@ -219,6 +219,21 @@ public class GLStateManagerImpl implements GLStateManagerService {
     }
 
     @Override
+    public int getBoundTexture(int internalUnit) {
+        return GlStateManagerAccessor.getTEXTURES()[internalUnit].binding;
+    }
+
+    @Override
+    public int getActiveBoundTexture() {
+        return GlStateManagerAccessor.getTEXTURES()[GlStateManagerAccessor.getActiveTexture()].binding;
+    }
+
+    @Override
+    public void setBoundTexture(int unit, int texture) {
+        GlStateManagerAccessor.getTEXTURES()[unit].binding = texture;
+    }
+
+    @Override
     public void glDeleteTextures(int texture) {
         GlStateManager._deleteTexture(texture);
     }
@@ -248,8 +263,6 @@ public class GLStateManagerImpl implements GLStateManagerService {
         GlStateManager._pixelStore(pname, param);
     }
 
-
-
     @Override
     public boolean getDepthStateMask() {
         return GlStateManagerAccessor.getDEPTH().mask;
@@ -274,4 +287,5 @@ public class GLStateManagerImpl implements GLStateManagerService {
 
         return new ColorMask(colorMask.red, colorMask.green, colorMask.blue, colorMask.alpha);
     }
+
 }

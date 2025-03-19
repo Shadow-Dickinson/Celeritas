@@ -45,6 +45,9 @@ dependencies {
 
 }
 
+// TODO: Make this depend also on :common
+evaluationDependsOn(":common")
+
 publishing {
     publications {
         mavenJava(MavenPublication) {

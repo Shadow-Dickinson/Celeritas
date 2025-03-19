@@ -15,6 +15,7 @@ public interface RenderSystemService {
 
     void enableBlend();
     void disableBlend();
+    void setUnknownBlendState(); // Mojang Addition
 
     void enableDepthTest();
     void disableDepthTest();
@@ -49,6 +50,8 @@ public interface RenderSystemService {
     float getShaderFogEnd();
 
     Matrix4f getProjectionMatrix();
+    void setProjectionMatrixOrth(Matrix4f projectionMatrix);
+    void setProjectionMatrixOrigin(Matrix4f projectionMatrix);
     // TODO: Figure out VertexSorting type
     //  void setProjectionMatrix(Matrix4f projectionMatrix, VertexSorting vertexSorting)
 
