@@ -2,17 +2,13 @@
 
 package net.irisshaders.iris.gl.shader;
 
-import java.util.Locale;
-
 import static com.mitchej123.glsm.GLStateManagerService.GL_STATE_MANAGER;
 
 import net.irisshaders.iris.gl.GlResource;
 import net.irisshaders.iris.gl.IrisRenderSystem;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.embeddedt.embeddium.impl.gl.debug.GLDebug;
 import org.lwjgl.opengl.GL20C;
-import org.lwjgl.opengl.KHRDebug;
 
 /**
  * A compiled OpenGL shader object.
@@ -33,7 +29,7 @@ public class GlShader extends GlResource {
 		ShaderWorkarounds.safeShaderSource(handle, src);
 		GL_STATE_MANAGER.glCompileShader(handle);
 
-		GLDebug.nameObject(KHRDebug.GL_SHADER, handle, name + "(" + type.name().toLowerCase(Locale.ROOT) + ")");
+//		GLDebug.nameObject(KHRDebug.GL_SHADER, handle, name + "(" + type.name().toLowerCase(Locale.ROOT) + ")");
 
 		String log = IrisRenderSystem.getShaderInfoLog(handle);
 

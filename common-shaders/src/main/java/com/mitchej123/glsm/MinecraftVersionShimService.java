@@ -13,7 +13,11 @@ public interface MinecraftVersionShimService {
         // Do nothing
     }
 
-    default long getCurrentTiick() {
+    default long getCurrentTick() {
         return 0L;
     }
+
+    int getMipmapLevels();
+
+    boolean isModLoaded(String modId);
 }

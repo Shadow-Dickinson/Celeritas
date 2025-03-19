@@ -41,7 +41,7 @@ public class ProgramUniforms {
 	}
 
 	private static long getCurrentTick() {
-        return MINECRAFT_SHIM.getCurrentTiick();
+        return MINECRAFT_SHIM.getCurrentTick();
 	}
 
 	public static void clearActiveUniforms() {

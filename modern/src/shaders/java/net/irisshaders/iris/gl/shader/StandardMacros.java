@@ -6,19 +6,18 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static com.mitchej123.glsm.GLStateManagerService.GL_STATE_MANAGER;
+import static com.mitchej123.glsm.MinecraftVersionShimService.MINECRAFT_SHIM;
+import static org.embeddedt.embeddium.compat.dh.DHCompatService.DH_COMPAT;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.platform.GlUtil;
 import net.irisshaders.iris.Iris;
-import net.irisshaders.iris.compat.dh.DHCompat;
 import net.irisshaders.iris.helpers.StringPair;
 import net.irisshaders.iris.pathways.HandRenderer;
 import net.irisshaders.iris.pipeline.WorldRenderingPhase;
 import net.irisshaders.iris.texture.format.TextureFormat;
 import net.irisshaders.iris.texture.format.TextureFormatLoader;
 import net.minecraft.Util;
-import net.minecraft.client.Minecraft;
-import org.embeddedt.embeddium.impl.loader.common.EarlyLoaderServices;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL20C;
 import org.lwjgl.opengl.GL30C;
@@ -38,7 +37,7 @@ public class StandardMacros {
 		ArrayList<StringPair> standardDefines = new ArrayList<>();
 
 		define(standardDefines, "MC_VERSION", getMcVersion());
-        define(standardDefines, "MC_MIPMAP_LEVEL", String.valueOf(Minecraft.getInstance().options.mipmapLevels().get()));
+        define(standardDefines, "MC_MIPMAP_LEVEL", String.valueOf(MINECRAFT_SHIM.getMipmapLevels()));
 		define(standardDefines, "MC_GL_VERSION", getGlVersion(GL20C.GL_VERSION));
 		define(standardDefines, "MC_GLSL_VERSION", getGlVersion(GL20C.GL_SHADING_LANGUAGE_VERSION));
 		define(standardDefines, getOsString());
@@ -49,7 +48,7 @@ public class StandardMacros {
         define(standardDefines, "IRIS_TAG_SUPPORT", "2");
 
 
-		if (EarlyLoaderServices.INSTANCE.isModLoaded("distanthorizons") && DHCompat.hasRenderingEnabled()) {
+		if (MINECRAFT_SHIM.isModLoaded("distanthorizons") && DH_COMPAT.hasRenderingEnabled()) {
 			define(standardDefines, "DISTANT_HORIZONS");
 		}
 
