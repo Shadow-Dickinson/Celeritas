@@ -45,6 +45,11 @@ public class MinecraftModernVersionShimImpl implements MinecraftVersionShimServi
     }
 
     @Override
+    public boolean isOnOSX() {
+        return Minecraft.ON_OSX;
+    }
+
+    @Override
     public int getMipmapLevels() {
         return Minecraft.getInstance().options.mipmapLevels().get();
     }

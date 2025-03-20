@@ -26,6 +26,8 @@ public interface MinecraftVersionShimService {
         return 0L;
     }
 
+    boolean isOnOSX();
+
     int getMipmapLevels();
 
     boolean isModLoaded(String modId);

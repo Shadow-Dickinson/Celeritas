@@ -6,7 +6,6 @@ import it.unimi.dsi.fastutil.objects.Object2BooleanMap;
 import it.unimi.dsi.fastutil.objects.Object2BooleanMaps;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-import net.irisshaders.iris.Iris;
 import net.irisshaders.iris.gl.buffer.ShaderStorageInfo;
 import net.irisshaders.iris.gl.texture.TextureScaleOverride;
 import net.irisshaders.iris.gl.texture.TextureType;
@@ -17,6 +16,8 @@ import org.joml.Vector2i;
 
 import java.util.Optional;
 import java.util.Set;
+
+import static net.irisshaders.iris.IrisLogging.IRIS_LOGGER;
 
 public class PackDirectives {
 	private final PackRenderTargetDirectives renderTargetDirectives;
@@ -285,7 +286,7 @@ public class PackDirectives {
 			if (index != -1) {
 				explicitFlips.put(index, shouldFlip);
 			} else {
-				Iris.logger.warn("Unknown buffer with ID " + buffer + " specified in flip directive for pass "
+				IRIS_LOGGER.warn("Unknown buffer with ID " + buffer + " specified in flip directive for pass "
 					+ pass);
 			}
 		});

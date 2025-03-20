@@ -4,9 +4,9 @@ import java.util.Objects;
 import java.util.function.IntSupplier;
 
 import static com.mitchej123.glsm.RenderSystemService.RENDER_SYSTEM;
+import static org.embeddedt.embeddium.compat.mc.MinecraftVersionShimService.MINECRAFT_SHIM;
 
 import net.irisshaders.iris.gl.framebuffer.GlFramebuffer;
-import net.minecraft.client.Minecraft;
 import org.joml.Vector4f;
 
 public class ClearPass {
@@ -35,7 +35,7 @@ public class ClearPass {
 		}
 
 		RENDER_SYSTEM.glClearColor(color.x, color.y, color.z, color.w);
-		RENDER_SYSTEM.clear(clearFlags, Minecraft.ON_OSX);
+		RENDER_SYSTEM.clear(clearFlags, MINECRAFT_SHIM.isOnOSX());
 	}
 
 	public GlFramebuffer getFramebuffer() {
