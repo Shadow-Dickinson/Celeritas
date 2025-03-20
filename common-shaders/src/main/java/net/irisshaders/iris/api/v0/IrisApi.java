@@ -87,6 +87,15 @@ public interface IrisApi {
      */
     boolean isShadowDistanceSliderEnabled();
 
+    /**
+     * Checks whether debug options are enabled. Debug options give much
+     * more detailed OpenGL error outputs at the cost of performance.
+     *
+     * @return Whether debug options are enabled.
+     * @since API v0.2
+     */
+    boolean areDebugOptionsEnabled();
+
 	/**
 	 * Opens the main Iris GUI screen. It's up to Iris to decide
 	 * what this screen is, but generally this is the shader selection

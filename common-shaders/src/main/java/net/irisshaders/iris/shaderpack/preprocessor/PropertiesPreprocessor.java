@@ -1,6 +1,5 @@
 package net.irisshaders.iris.shaderpack.preprocessor;
 
-import net.irisshaders.iris.Iris;
 import net.irisshaders.iris.helpers.StringPair;
 import net.irisshaders.iris.shaderpack.option.ShaderPackOptions;
 import org.anarres.cpp.Feature;
@@ -18,6 +17,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
+
+import static net.irisshaders.iris.IrisLogging.IRIS_LOGGER;
 
 public class PropertiesPreprocessor {
 	// Derived from ShaderProcessor.glslPreprocessSource, which is derived from GlShader from Canvas, licenced under LGPL
@@ -42,7 +43,7 @@ public class PropertiesPreprocessor {
 				try {
 					pp.addMacro(name, value);
 				} catch (LexerException e) {
-					Iris.logger.fatal("Failed to preprocess property file!", e);
+					IRIS_LOGGER.fatal("Failed to preprocess property file!", e);
 				}
 			});
 
@@ -66,7 +67,7 @@ public class PropertiesPreprocessor {
 				preprocessor.addMacro(envDefine.key(), envDefine.value());
 			}
 		} catch (LexerException e) {
-			Iris.logger.fatal("Failed to preprocess property file!", e);
+			IRIS_LOGGER.fatal("Failed to preprocess property file!", e);
 		}
 
 		return process(preprocessor, source);
@@ -111,7 +112,7 @@ public class PropertiesPreprocessor {
 				builder.append(tok.getText());
 			}
 		} catch (final Exception e) {
-			Iris.logger.error("Properties pre-processing failed", e);
+			IRIS_LOGGER.error("Properties pre-processing failed", e);
 		}
 
 		source = builder.toString();

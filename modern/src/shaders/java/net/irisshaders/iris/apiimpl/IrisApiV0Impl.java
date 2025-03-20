@@ -53,6 +53,11 @@ public class IrisApiV0Impl implements IrisApi {
     }
 
     @Override
+    public boolean areDebugOptionsEnabled() {
+        return Iris.getIrisConfig().areDebugOptionsEnabled();
+    }
+
+    @Override
 	public Object openMainIrisScreenObj(Object parent) {
 		return new ShaderPackScreen((Screen) parent);
 	}

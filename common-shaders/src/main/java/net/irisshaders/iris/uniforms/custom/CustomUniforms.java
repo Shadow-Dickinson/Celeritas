@@ -15,7 +15,6 @@ import kroppeb.stareval.function.FunctionReturn;
 import kroppeb.stareval.function.Type;
 import kroppeb.stareval.parser.Parser;
 import kroppeb.stareval.resolver.ExpressionResolver;
-import net.irisshaders.iris.Iris;
 import net.irisshaders.iris.gl.uniform.LocationalUniformHolder;
 import net.irisshaders.iris.gl.uniform.UniformHolder;
 import net.irisshaders.iris.parsing.IrisFunctions;
@@ -30,6 +29,8 @@ import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
+
+import static net.irisshaders.iris.IrisLogging.IRIS_LOGGER;
 
 
 public class CustomUniforms implements FunctionContext {
@@ -66,9 +67,9 @@ public class CustomUniforms implements FunctionContext {
 				if (variable.uniform) {
 					this.uniforms.add(cachedUniform);
 				}
-				//Iris.logger.info("Was able to resolve uniform " + variable.name + " = " + variable.expression);
+				//IRIS_LOGGER.info("Was able to resolve uniform " + variable.name + " = " + variable.expression);
 			} catch (Exception e) {
-				Iris.logger
+				IRIS_LOGGER
 					.warn("Failed to resolve uniform " + variable.name + ", reason: " + e
 						.getMessage() + " ( = " + variable.expression + ")", e);
 			}
@@ -158,7 +159,7 @@ public class CustomUniforms implements FunctionContext {
 			}
 
 			if (!brokenUniforms.isEmpty()) {
-				Iris.logger.warn(
+				IRIS_LOGGER.warn(
 					"The following uniforms won't work, either because they are broken, or reference a broken uniform: \n" +
 						brokenUniforms.stream().map(CachedUniform::getName).collect(Collectors.joining(", ")));
 			}
@@ -309,13 +310,13 @@ public class CustomUniforms implements FunctionContext {
 
 		public void addVariable(String type, String name, String expression, boolean isUniform) {
 			if (variables.containsKey(name)) {
-				Iris.logger.warn("Ignoring duplicated custom uniform name: " + name);
+				IRIS_LOGGER.warn("Ignoring duplicated custom uniform name: " + name);
 				return;
 			}
 
 			Type parsedType = types.get(type);
 			if (parsedType == null) {
-				Iris.logger.warn("Ignoring invalid uniform type: " + type + " of " + name);
+				IRIS_LOGGER.warn("Ignoring invalid uniform type: " + type + " of " + name);
 				return;
 			}
 
@@ -323,14 +324,14 @@ public class CustomUniforms implements FunctionContext {
 				ExpressionElement ast = Parser.parse(expression, IrisOptions.options);
 				variables.put(name, new Variable(parsedType, name, ast, isUniform));
 			} catch (Exception e) {
-				Iris.logger.warn("Failed to parse custom variable/uniform " + name + " with expression " + expression, e);
+				IRIS_LOGGER.warn("Failed to parse custom variable/uniform " + name + " with expression " + expression, e);
 			}
 		}
 
 		public CustomUniforms build(
 			CustomUniformFixedInputUniformsHolder inputHolder
 		) {
-			Iris.logger.info("Starting custom uniform resolving");
+			IRIS_LOGGER.info("Starting custom uniform resolving");
 			return new CustomUniforms(inputHolder, this.variables);
 		}
 

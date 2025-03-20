@@ -6,7 +6,6 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
-import net.irisshaders.iris.Iris;
 import net.irisshaders.iris.gl.IrisLimits;
 import net.irisshaders.iris.gl.texture.InternalTextureFormat;
 import net.irisshaders.iris.shaderpack.parsing.DirectiveHolder;
@@ -16,6 +15,8 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+
+import static net.irisshaders.iris.IrisLogging.IRIS_LOGGER;
 
 public class PackRenderTargetDirectives {
 	public static final ImmutableList<String> LEGACY_RENDER_TARGETS = ImmutableList.of(
@@ -80,7 +81,7 @@ public class PackRenderTargetDirectives {
 				} else if ("RGB16".equals(format)) {
 					colortex7.requestedFormat = InternalTextureFormat.RGB16;
 				} else {
-					Iris.logger.warn("Ignoring GAUX4FORMAT directive /* GAUX4FORMAT:" + format + "*/ because " + format
+					IRIS_LOGGER.warn("Ignoring GAUX4FORMAT directive /* GAUX4FORMAT:" + format + "*/ because " + format
 						+ " must be RGBA32F, RGB32F, or RGB16. Use `const int colortex7Format = " + format + ";` + instead.");
 				}
 			});
@@ -112,7 +113,7 @@ public class PackRenderTargetDirectives {
 			if (internalFormat.isPresent()) {
 				settings.requestedFormat = internalFormat.get();
 			} else {
-				Iris.logger.warn("Unrecognized internal texture format " + format + " specified for " + bufferName + "Format, ignoring.");
+				IRIS_LOGGER.warn("Unrecognized internal texture format " + format + " specified for " + bufferName + "Format, ignoring.");
 			}
 		});
 

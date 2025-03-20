@@ -2,11 +2,12 @@ package net.irisshaders.iris.uniforms.custom.cached;
 
 import kroppeb.stareval.function.FunctionReturn;
 import kroppeb.stareval.function.Type;
-import net.irisshaders.iris.Iris;
 import net.irisshaders.iris.gl.uniform.UniformUpdateFrequency;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Supplier;
+
+import static net.irisshaders.iris.IrisLogging.IRIS_LOGGER;
 
 public abstract class VectorCachedUniform<T> extends CachedUniform {
 
@@ -25,7 +26,7 @@ public abstract class VectorCachedUniform<T> extends CachedUniform {
 	protected boolean doUpdate() {
 		T other = this.supplier.get();
 		if (other == null) {
-			Iris.logger.warn("Cached Uniform supplier gave null back");
+			IRIS_LOGGER.warn("Cached Uniform supplier gave null back");
 			return false;
 		}
 		if (!this.cached.equals(other)) {

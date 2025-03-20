@@ -1,6 +1,6 @@
 package net.irisshaders.iris.pipeline.transform;
 
-import net.irisshaders.iris.Iris;
+import net.irisshaders.iris.api.v0.IrisApi;
 import org.apache.commons.io.FilenameUtils;
 
 import java.io.IOException;
@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
+import static net.irisshaders.iris.IrisLogging.IRIS_LOGGER;
 import static org.embeddedt.embeddium.compat.mc.PlatformUtilService.PLATFORM_UTIL;
 
 /**
@@ -43,7 +44,7 @@ public class ShaderPrinter {
 
 				Files.createDirectories(debugOutDir);
 			} catch (IOException e) {
-				Iris.logger.warn("Failed to initialize debug patched shader source location", e);
+				IRIS_LOGGER.warn("Failed to initialize debug patched shader source location", e);
 			}
 			outputLocationCleared = true;
 		}
@@ -56,7 +57,7 @@ public class ShaderPrinter {
 	public static class ProgramPrintBuilder {
 		// copy the debug flag if for some reason the debug flag changes during the
 		// lifetime of this builder object
-		private final boolean isActive = Iris.getIrisConfig().areDebugOptionsEnabled();
+		private final boolean isActive = IrisApi.getInstance().areDebugOptionsEnabled();
 
 		// the prefix is created at instantiation time so that all sources attached to
 		// this builder use the same counter prefix
@@ -134,7 +135,7 @@ public class ShaderPrinter {
 
 						Files.createDirectories(debugOutDir);
 					} catch (IOException e) {
-						Iris.logger.warn("Failed to initialize debug patched shader source location", e);
+						IRIS_LOGGER.warn("Failed to initialize debug patched shader source location", e);
 					}
 					outputLocationCleared = true;
 				}
@@ -144,7 +145,7 @@ public class ShaderPrinter {
 						Files.writeString(debugOutDir.resolve(sources.get(i)), sources.get(i + 1));
 					}
 				} catch (IOException e) {
-					Iris.logger.warn("Failed to write debug patched shader source", e);
+					IRIS_LOGGER.warn("Failed to write debug patched shader source", e);
 				}
 			}
 		}

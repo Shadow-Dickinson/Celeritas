@@ -3,7 +3,6 @@ package net.irisshaders.iris.uniforms.custom;
 import com.google.common.collect.ImmutableMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import kroppeb.stareval.function.Type;
-import net.irisshaders.iris.Iris;
 import net.irisshaders.iris.gl.uniform.FloatSupplier;
 import net.irisshaders.iris.gl.uniform.UniformHolder;
 import net.irisshaders.iris.gl.uniform.UniformUpdateFrequency;
@@ -32,6 +31,8 @@ import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
+
+import static net.irisshaders.iris.IrisLogging.IRIS_LOGGER;
 
 public class CustomUniformFixedInputUniformsHolder {
 	final private ImmutableMap<String, CachedUniform> inputVariables;
@@ -71,7 +72,7 @@ public class CustomUniformFixedInputUniformsHolder {
 
 		private Builder put(String name, CachedUniform uniform) {
 			if (inputVariables.containsKey(name)) {
-				Iris.logger.warn("Duplicated fixed uniform supplied as inputs to the Custom uniform holder: " + name);
+				IRIS_LOGGER.warn("Duplicated fixed uniform supplied as inputs to the Custom uniform holder: " + name);
 				return this;
 			}
 			inputVariables.put(name, uniform);
