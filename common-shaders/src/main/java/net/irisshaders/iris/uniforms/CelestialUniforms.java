@@ -1,15 +1,11 @@
 package net.irisshaders.iris.uniforms;
 
-import com.mojang.math.Axis;
 import net.irisshaders.iris.gl.uniform.UniformHolder;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 
-import java.util.Objects;
-
 import static net.irisshaders.iris.gl.uniform.UniformUpdateFrequency.PER_FRAME;
+import static org.embeddedt.embeddium.compat.mc.MinecraftVersionShimService.MINECRAFT_SHIM;
 
 /**
  * @see <a href="https://github.com/IrisShaders/ShaderDoc/blob/master/uniforms.md#celestial-bodies">Uniforms: Celestial bodies</a>
@@ -49,7 +45,7 @@ public final class CelestialUniforms {
 
 		// Apply the fixed -90.0F degrees rotation to mirror the same transformation in renderSky.
 		// But, notably, skip the rotation by the skyAngle.
-		preCelestial.rotate(Axis.YP.rotationDegrees(-90.0F));
+        MINECRAFT_SHIM.applyRotationYP(preCelestial, -90.0F);
 
 		// Use this matrix to transform the vector.
 		upVector = preCelestial.transform(upVector);
@@ -64,12 +60,8 @@ public final class CelestialUniforms {
 		return getSunAngle() <= 0.5;
 	}
 
-	private static ClientLevel getWorld() {
-		return Objects.requireNonNull(Minecraft.getInstance().level);
-	}
-
 	private static float getSkyAngle() {
-		return getWorld().getTimeOfDay(CapturedRenderingState.INSTANCE.getTickDelta());
+		return MINECRAFT_SHIM.getSkyAngle();
 	}
 
 	public void addCelestialUniforms(UniformHolder uniforms) {
@@ -107,9 +99,9 @@ public final class CelestialUniforms {
 
 		// This is the same transformation applied by renderSky, however, it's been moved to here.
 		// This is because we need the result of it before it's actually performed in vanilla.
-		celestial.rotate(Axis.YP.rotationDegrees(-90.0F));
-		celestial.rotate(Axis.ZP.rotationDegrees(sunPathRotation));
-		celestial.rotate(Axis.XP.rotationDegrees(getSkyAngle() * 360.0F));
+        MINECRAFT_SHIM.applyRotationYP(celestial, -90.0F);
+        MINECRAFT_SHIM.applyRotationZP(celestial, sunPathRotation);
+        MINECRAFT_SHIM.applyRotationXP(celestial, getSkyAngle() * 360.0F);
 
 		celestial.transform(position);
 
@@ -123,9 +115,9 @@ public final class CelestialUniforms {
 
 		// This is the same transformation applied by renderSky, however, it's been moved to here.
 		// This is because we need the result of it before it's actually performed in vanilla.
-		celestial.rotate(Axis.YP.rotationDegrees(-90.0F));
-		celestial.rotate(Axis.ZP.rotationDegrees(sunPathRotation));
-		celestial.rotate(Axis.XP.rotationDegrees(getSkyAngle() * 360.0F));
+        MINECRAFT_SHIM.applyRotationYP(celestial, -90.0F);
+        MINECRAFT_SHIM.applyRotationZP(celestial, sunPathRotation);
+        MINECRAFT_SHIM.applyRotationXP(celestial, getSkyAngle() * 360.0F);
 
 		position = celestial.transform(position);
 

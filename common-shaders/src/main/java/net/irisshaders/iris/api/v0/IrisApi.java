@@ -66,6 +66,27 @@ public interface IrisApi {
 	 */
 	boolean isRenderingShadowPass();
 
+    /**
+     * Gets the shadow distance that should be used for rendering shadows.
+     * This method is used to override the shadow distance set in the
+     * Minecraft options screen.
+     *
+     * @param base The shadow distance set in the Minecraft options screen.
+     * @return The shadow distance that should be used for rendering shadows.
+     * @since API v0.2
+     */
+    int getOverriddenShadowDistance(int base);
+
+    /**
+     * Checks whether the shadow distance slider should be enabled in the
+     * Minecraft options screen. If this method returns false, the shadow
+     * distance slider should be disabled.
+     *
+     * @return Whether the shadow distance slider should be enabled.
+     * @since API v0.2
+     */
+    boolean isShadowDistanceSliderEnabled();
+
 	/**
 	 * Opens the main Iris GUI screen. It's up to Iris to decide
 	 * what this screen is, but generally this is the shader selection

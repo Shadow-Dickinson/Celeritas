@@ -1,8 +1,9 @@
 package net.irisshaders.iris.uniforms;
 
-import net.minecraft.client.Minecraft;
 import org.joml.Matrix4f;
 import org.joml.Vector3d;
+
+import static org.embeddedt.embeddium.compat.mc.MinecraftVersionShimService.MINECRAFT_SHIM;
 
 public class CapturedRenderingState {
 	public static final CapturedRenderingState INSTANCE = new CapturedRenderingState();
@@ -44,7 +45,7 @@ public class CapturedRenderingState {
 	}
 
 	public Vector3d getFogColor() {
-		if (Minecraft.getInstance().level == null || fogColor == null) {
+		if (!MINECRAFT_SHIM.isLevelLoaded() || fogColor == null) {
 			return ZERO_VECTOR_3d;
 		}
 

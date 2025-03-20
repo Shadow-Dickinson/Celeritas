@@ -1,5 +1,9 @@
 package org.embeddedt.embeddium.compat.mc;
 
+import org.joml.Matrix4f;
+import org.joml.Vector3d;
+import org.joml.Vector4f;
+
 import java.util.ServiceLoader;
 
 /**
@@ -7,6 +11,8 @@ import java.util.ServiceLoader;
  */
 public interface MinecraftVersionShimService {
     MinecraftVersionShimService MINECRAFT_SHIM = ServiceLoader.load(MinecraftVersionShimService.class).findFirst().orElseThrow();
+    Vector3d ZERO3D = new Vector3d(0);
+    Vector4f ZERO4F = new Vector4f(0);
 
     default boolean getSmartCull() {
         return false;
@@ -23,4 +29,46 @@ public interface MinecraftVersionShimService {
     int getMipmapLevels();
 
     boolean isModLoaded(String modId);
+
+    String translate(String key, Object... args);
+
+    boolean isLevelLoaded();
+
+    int getRenderDistanceInBlocks();
+    Vector3d getUnshiftedCameraPosition();
+    float getSkyAngle();
+    void applyRotationYP(Matrix4f preCelestial, float degrees);
+    void applyRotationXP(Matrix4f preCelestial, float degrees);
+    void applyRotationZP(Matrix4f preCelestial, float degrees);
+
+    int getMoonPhase();
+    long getDayTime();
+    long getDimensionTime(long orElse);
+
+    boolean isCurrentDimensionNether();
+    boolean isCurrentDimensionEnd();
+
+    int getMinecraftRenderHeight();
+    int getMinecraftRenderWidth();
+
+    int getBedrockLevel();
+    float getCloudHeight();
+    int getHeightLimit();
+    int getLogicalHeightLimit();
+    boolean hasCeiling();
+    boolean hasSkyLight();
+    float getAmbientLight();
+    Vector3d getPlayerLookVector();
+    Vector3d getPlayerBodyVector();
+    Vector4f getLightningBoltPosition();
+    float getThunderStrength();
+    float getCurrentHealth();
+    float getCurrentHunger();
+    float getCurrentAir();
+    float getCurrentArmor();
+    float getMaxAir();
+    float getMaxHealth();
+    boolean isFirstPersonCamera();
+    boolean isSpectator();
+    Vector3d getEyePosition();
 }

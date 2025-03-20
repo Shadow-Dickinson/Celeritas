@@ -1,20 +1,18 @@
 package net.irisshaders.iris.uniforms;
 
 import net.irisshaders.iris.gl.uniform.UniformHolder;
-import net.irisshaders.iris.helpers.JomlConversions;
-import net.minecraft.client.Minecraft;
 import org.joml.Vector3d;
 import org.joml.Vector3f;
 import org.joml.Vector3i;
 
 import static net.irisshaders.iris.gl.uniform.UniformUpdateFrequency.ONCE;
 import static net.irisshaders.iris.gl.uniform.UniformUpdateFrequency.PER_FRAME;
+import static org.embeddedt.embeddium.compat.mc.MinecraftVersionShimService.MINECRAFT_SHIM;
 
 /**
  * @see <a href="https://github.com/IrisShaders/ShaderDoc/blob/master/uniforms.md#camera">Uniforms: Camera</a>
  */
 public class CameraUniforms {
-	private static final Minecraft client = Minecraft.getInstance();
 
 	private CameraUniforms() {
 	}
@@ -35,12 +33,11 @@ public class CameraUniforms {
 	}
 
 	private static int getRenderDistanceInBlocks() {
-		// TODO: Should we ask the game renderer for this?
-		return client.options.getEffectiveRenderDistance() * 16;
+		return MINECRAFT_SHIM.getRenderDistanceInBlocks();
 	}
 
 	public static Vector3d getUnshiftedCameraPosition() {
-		return JomlConversions.fromVec3(client.gameRenderer.getMainCamera().getPosition());
+		return MINECRAFT_SHIM.getUnshiftedCameraPosition();
 	}
 
 	public static Vector3f getCameraPositionFract(Vector3d originalPos) {

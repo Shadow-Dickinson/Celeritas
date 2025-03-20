@@ -3,7 +3,6 @@ package net.irisshaders.iris.uniforms;
 import static com.mitchej123.glsm.RenderSystemService.RENDER_SYSTEM;
 import static net.irisshaders.iris.gl.uniform.UniformUpdateFrequency.PER_FRAME;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.irisshaders.iris.gl.state.FogMode;
 import net.irisshaders.iris.gl.uniform.DynamicUniformHolder;
 import org.joml.Vector4f;
@@ -23,8 +22,8 @@ public class IrisInternalUniforms {
 				return new Vector4f(fogColor[0], fogColor[1], fogColor[2], fogColor[3]);
 			});
 
-		uniforms.uniform1f(PER_FRAME, "iris_FogStart", RenderSystem::getShaderFogStart)
-			.uniform1f(PER_FRAME, "iris_FogEnd", RenderSystem::getShaderFogEnd);
+		uniforms.uniform1f(PER_FRAME, "iris_FogStart", RENDER_SYSTEM::getShaderFogStart)
+			.uniform1f(PER_FRAME, "iris_FogEnd", RENDER_SYSTEM::getShaderFogEnd);
 
 		uniforms.uniform1f("iris_FogDensity", () -> {
 			// ensure that the minimum value is 0.0

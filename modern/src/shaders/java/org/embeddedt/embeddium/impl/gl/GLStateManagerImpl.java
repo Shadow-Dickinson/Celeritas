@@ -229,6 +229,16 @@ public class GLStateManagerImpl implements GLStateManagerService {
     }
 
     @Override
+    public int getViewportWidth() {
+        return GlStateManager.Viewport.width();
+    }
+
+    @Override
+    public int getViewportHeight() {
+        return GlStateManager.Viewport.height();
+    }
+
+    @Override
     public void setBoundTexture(int unit, int texture) {
         GlStateManagerAccessor.getTEXTURES()[unit].binding = texture;
     }

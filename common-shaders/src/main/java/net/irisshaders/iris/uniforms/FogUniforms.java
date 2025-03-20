@@ -3,8 +3,7 @@ package net.irisshaders.iris.uniforms;
 import static com.mitchej123.glsm.RenderSystemService.RENDER_SYSTEM;
 import static net.irisshaders.iris.gl.uniform.UniformUpdateFrequency.PER_FRAME;
 
-import com.mojang.blaze3d.shaders.FogShape;
-import com.mojang.blaze3d.systems.RenderSystem;
+
 import net.irisshaders.iris.gl.state.FogMode;
 import net.irisshaders.iris.gl.state.StateUpdateNotifiers;
 import net.irisshaders.iris.gl.uniform.DynamicUniformHolder;
@@ -34,7 +33,7 @@ public class FogUniforms {
 			});
 
 			// To keep a stable interface, 0 is defined as spherical while 1 is defined as cylindrical, even if Mojang's index changes.
-			uniforms.uniform1i(PER_FRAME, "fogShape", () -> RenderSystem.getShaderFogShape() == FogShape.CYLINDER ? 1 : 0);
+			uniforms.uniform1i(PER_FRAME, "fogShape", RENDER_SYSTEM::getFogShape);
 		}
 
 		uniforms.uniform1f("fogDensity", () -> {

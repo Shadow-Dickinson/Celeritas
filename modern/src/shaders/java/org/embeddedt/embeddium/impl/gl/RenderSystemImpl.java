@@ -3,6 +3,7 @@ package org.embeddedt.embeddium.impl.gl;
 import java.nio.FloatBuffer;
 
 import com.mitchej123.glsm.RenderSystemService;
+import com.mojang.blaze3d.shaders.FogShape;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.irisshaders.iris.mixin.GlStateManagerAccessor;
 import org.embeddedt.embeddium.compat.BooleanStateExtended;
@@ -132,6 +133,16 @@ public class RenderSystemImpl implements RenderSystemService {
     @Override
     public float getShaderFogEnd() {
         return RenderSystem.getShaderFogEnd();
+    }
+
+    @Override
+    public int getFogShape() {
+        return RenderSystem.getShaderFogShape() == FogShape.CYLINDER ? 1 : 0;
+    }
+
+    @Override
+    public float getShaderLineWidth() {
+        return RenderSystem.getShaderLineWidth();
     }
 
     @Override

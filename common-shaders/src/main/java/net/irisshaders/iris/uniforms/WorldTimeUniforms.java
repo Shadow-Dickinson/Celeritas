@@ -1,14 +1,9 @@
 package net.irisshaders.iris.uniforms;
 
-import net.irisshaders.iris.Iris;
 import net.irisshaders.iris.gl.uniform.UniformHolder;
-import net.irisshaders.iris.shaderpack.DimensionId;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
-
-import java.util.Objects;
 
 import static net.irisshaders.iris.gl.uniform.UniformUpdateFrequency.PER_TICK;
+import static org.embeddedt.embeddium.compat.mc.MinecraftVersionShimService.MINECRAFT_SHIM;
 
 public final class WorldTimeUniforms {
 	private WorldTimeUniforms() {
@@ -23,32 +18,28 @@ public final class WorldTimeUniforms {
 		uniforms
 			.uniform1i(PER_TICK, "worldTime", WorldTimeUniforms::getWorldDayTime)
 			.uniform1i(PER_TICK, "worldDay", WorldTimeUniforms::getWorldDay)
-			.uniform1i(PER_TICK, "moonPhase", () -> getWorld().getMoonPhase());
+			.uniform1i(PER_TICK, "moonPhase", MINECRAFT_SHIM::getMoonPhase);
 	}
 
 	static int getWorldDayTime() {
-		long timeOfDay = getWorld().getDayTime();
+		long timeOfDay = MINECRAFT_SHIM.getDayTime();
 
-		if (Iris.getCurrentDimension() == DimensionId.END || Iris.getCurrentDimension() == DimensionId.NETHER) {
+		if (MINECRAFT_SHIM.isCurrentDimensionEnd() || MINECRAFT_SHIM.isCurrentDimensionNether()) {
 			// If the dimension is the nether or the end, don't override the fixed time.
 			// This was an oversight in versions before and including 1.2.5 causing inconsistencies, such as Complementary's ender beams not moving.
 			return (int) (timeOfDay % 24000L);
 		}
 
-		long dayTime = getWorld().dimensionType().fixedTime()
-			.orElse(timeOfDay % 24000L);
+		long dayTime = MINECRAFT_SHIM.getDimensionTime(timeOfDay % 24000L);
 
 		return (int) dayTime;
 	}
 
 	private static int getWorldDay() {
-		long timeOfDay = getWorld().getDayTime();
+		long timeOfDay = MINECRAFT_SHIM.getDayTime();
 		long day = timeOfDay / 24000L;
 
 		return (int) day;
 	}
 
-	private static ClientLevel getWorld() {
-		return Objects.requireNonNull(Minecraft.getInstance().level);
-	}
 }

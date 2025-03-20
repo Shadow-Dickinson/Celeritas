@@ -38,7 +38,21 @@ public class IrisApiV0Impl implements IrisApi {
 		return ShadowRenderingState.areShadowsCurrentlyBeingRendered();
 	}
 
-	@Override
+    @Override
+    public int getOverriddenShadowDistance(int base) {
+        return Iris.getPipelineManager().getPipeline()
+                .map(pipeline -> pipeline.getForcedShadowRenderDistanceChunksForDisplay().orElse(base))
+                .orElse(base);
+    }
+
+    @Override
+    public boolean isShadowDistanceSliderEnabled() {
+        return Iris.getPipelineManager().getPipeline()
+                .map(pipeline -> !pipeline.getForcedShadowRenderDistanceChunksForDisplay().isPresent())
+                .orElse(true);
+    }
+
+    @Override
 	public Object openMainIrisScreenObj(Object parent) {
 		return new ShaderPackScreen((Screen) parent);
 	}

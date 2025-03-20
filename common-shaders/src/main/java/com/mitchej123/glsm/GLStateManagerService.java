@@ -79,6 +79,9 @@ public interface GLStateManagerService {
     int getBoundTexture(int internalUnit); // Mojang Addition
     int getActiveBoundTexture(); // Mojang Addition
 
+    int getViewportWidth(); // Mojang Addition
+    int getViewportHeight(); // Mojang Addition
+
     boolean getDepthStateMask();
     boolean isBlendEnabled();
     BlendMode getBlendMode();

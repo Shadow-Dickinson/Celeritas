@@ -1,12 +1,13 @@
 package net.irisshaders.iris.features;
 
 import net.irisshaders.iris.gl.IrisRenderSystem;
-import net.minecraft.client.resources.language.I18n;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.List;
 import java.util.Locale;
 import java.util.function.BooleanSupplier;
+
+import static org.embeddedt.embeddium.compat.mc.MinecraftVersionShimService.MINECRAFT_SHIM;
 
 public enum FeatureFlags {
 	SEPARATE_HARDWARE_SAMPLERS(() -> true, () -> true),
@@ -39,12 +40,12 @@ public enum FeatureFlags {
 
 		if (unsupportedIris) {
 			if (unsupportedHardware) {
-				return I18n.get("iris.unsupported.irisorpc");
+				return MINECRAFT_SHIM.translate("iris.unsupported.irisorpc");
 			}
 
-			return I18n.get("iris.unsupported.iris");
+			return MINECRAFT_SHIM.translate("iris.unsupported.iris");
 		} else if (unsupportedHardware) {
-			return I18n.get("iris.unsupported.pc");
+			return MINECRAFT_SHIM.translate("iris.unsupported.pc");
 		} else {
 			return null;
 		}

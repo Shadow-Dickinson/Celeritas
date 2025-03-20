@@ -48,6 +48,9 @@ public interface RenderSystemService {
     float[] getShaderFogColor();
     float getShaderFogStart();
     float getShaderFogEnd();
+    int getFogShape();
+
+    float getShaderLineWidth();
 
     Matrix4f getProjectionMatrix();
     void setProjectionMatrixOrth(Matrix4f projectionMatrix);
