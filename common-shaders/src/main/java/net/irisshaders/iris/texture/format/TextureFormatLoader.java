@@ -1,10 +1,8 @@
 package net.irisshaders.iris.texture.format;
 
-import net.irisshaders.iris.Iris;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.Resource;
-import net.minecraft.server.packs.resources.ResourceManager;
-import org.embeddedt.embeddium.impl.util.ResourceLocationUtil;
+import org.embeddedt.embeddium.compat.mc.IResource;
+import org.embeddedt.embeddium.compat.mc.IResourceLocation;
+import org.embeddedt.embeddium.compat.mc.IResourceProvider;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.FileNotFoundException;
@@ -14,8 +12,11 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Properties;
 
+import static net.irisshaders.iris.IrisLogging.IRIS_LOGGER;
+import static org.embeddedt.embeddium.compat.mc.MinecraftVersionShimService.MINECRAFT_SHIM;
+
 public class TextureFormatLoader {
-	public static final ResourceLocation LOCATION = ResourceLocationUtil.make("optifine/texture.properties");
+	public static final IResourceLocation LOCATION = MINECRAFT_SHIM.makeResourceLocation("optifine/texture.properties");
 
 	private static TextureFormat format;
 
@@ -24,7 +25,7 @@ public class TextureFormatLoader {
 		return format;
 	}
 
-	public static void reload(ResourceManager resourceManager) {
+	public static void reload(IResourceProvider resourceManager) {
 		TextureFormat newFormat = loadFormat(resourceManager);
 		boolean didFormatChange = !Objects.equals(format, newFormat);
 		format = newFormat;
@@ -34,8 +35,8 @@ public class TextureFormatLoader {
 	}
 
 	@Nullable
-	private static TextureFormat loadFormat(ResourceManager resourceManager) {
-		Optional<Resource> resource = resourceManager.getResource(LOCATION);
+	private static TextureFormat loadFormat(IResourceProvider resourceManager) {
+		Optional<IResource> resource = resourceManager.getResource((IResourceLocation)(Object)LOCATION);
 		if (resource.isPresent()) {
 			try (InputStream stream = resource.get().open()) {
 				Properties properties = new Properties();
@@ -55,14 +56,14 @@ public class TextureFormatLoader {
 							}
 							return factory.createFormat(name, version);
 						} else {
-							Iris.logger.warn("Invalid texture format '" + name + "' in file '" + LOCATION + "'");
+							IRIS_LOGGER.warn("Invalid texture format '" + name + "' in file '" + LOCATION + "'");
 						}
 					}
 				}
 			} catch (FileNotFoundException e) {
 				//
 			} catch (Exception e) {
-				Iris.logger.error("Failed to load texture format from file '" + LOCATION + "'", e);
+				IRIS_LOGGER.error("Failed to load texture format from file '" + LOCATION + "'", e);
 			}
 		}
 		return null;
@@ -70,7 +71,7 @@ public class TextureFormatLoader {
 
 	private static void onFormatChange() {
 		try {
-			Iris.reload();
+			MINECRAFT_SHIM.reloadIris();
 		} catch (IOException e) {
 			throw new RuntimeException(e);
 		}

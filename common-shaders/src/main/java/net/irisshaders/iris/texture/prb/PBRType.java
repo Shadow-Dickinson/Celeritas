@@ -1,4 +1,4 @@
-package net.irisshaders.iris.texture.pbr;
+package net.irisshaders.iris.texture.prb;
 
 import org.apache.commons.io.FilenameUtils;
 import org.jetbrains.annotations.Nullable;

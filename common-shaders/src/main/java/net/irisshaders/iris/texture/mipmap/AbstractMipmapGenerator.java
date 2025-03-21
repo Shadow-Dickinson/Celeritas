@@ -1,20 +1,22 @@
 package net.irisshaders.iris.texture.mipmap;
 
-import com.mojang.blaze3d.platform.NativeImage;
+import org.embeddedt.embeddium.compat.mc.MCNativeImage;
+
+import static org.embeddedt.embeddium.compat.mc.MinecraftVersionShimService.MINECRAFT_SHIM;
 
 public abstract class AbstractMipmapGenerator implements CustomMipmapGenerator {
 	@Override
-	public NativeImage[] generateMipLevels(NativeImage[] image, int mipLevel) {
+	public MCNativeImage[] generateMipLevels(MCNativeImage[] image, int mipLevel) {
 		if (mipLevel + 1 <= image.length) {
 			return image;
 		}
 
-		NativeImage[] newImages = new NativeImage[mipLevel + 1];
+		MCNativeImage[] newImages = MINECRAFT_SHIM.createNativeImageArray(mipLevel + 1);
 
 		if (mipLevel > 0) {
 			for (int level = 1; level <= mipLevel; ++level) {
-				NativeImage prevMipmap = level == 1 ? image[0] : newImages[level - 1];
-				NativeImage mipmap = new NativeImage(prevMipmap.getWidth() >> 1, prevMipmap.getHeight() >> 1, false);
+                MCNativeImage prevMipmap = level == 1 ? image[0] : newImages[level - 1];
+                MCNativeImage mipmap = MINECRAFT_SHIM.createNativeImage(prevMipmap.getWidth() >> 1, prevMipmap.getHeight() >> 1, false);
 				int width = mipmap.getWidth();
 				int height = mipmap.getHeight();
 				for (int x = 0; x < width; ++x) {

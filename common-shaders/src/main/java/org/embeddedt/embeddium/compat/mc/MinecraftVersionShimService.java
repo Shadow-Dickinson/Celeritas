@@ -4,6 +4,7 @@ import org.joml.Matrix4f;
 import org.joml.Vector3d;
 import org.joml.Vector4f;
 
+import java.io.IOException;
 import java.util.ServiceLoader;
 
 /**
@@ -73,4 +74,13 @@ public interface MinecraftVersionShimService {
     boolean isFirstPersonCamera();
     boolean isSpectator();
     Vector3d getEyePosition();
+
+    MCNativeImage createNativeImage(int width, int height, boolean useCalloc);
+    MCNativeImage[] createNativeImageArray(int size);
+
+    IResourceLocation makeResourceLocation(String namespace, String path);
+    IResourceLocation makeResourceLocation(String str);
+
+    // TODO(mitchej123): Does this belong here?
+    void reloadIris() throws IOException;
 }

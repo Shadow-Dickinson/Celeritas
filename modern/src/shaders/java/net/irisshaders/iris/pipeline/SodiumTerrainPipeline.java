@@ -24,7 +24,6 @@ import net.irisshaders.iris.uniforms.CommonUniforms;
 import net.irisshaders.iris.uniforms.builtin.BuiltinReplacementUniforms;
 import net.irisshaders.iris.uniforms.custom.CustomUniforms;
 import net.minecraft.resources.ResourceLocation;
-import org.embeddedt.embeddium.impl.util.ResourceLocationUtil;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -36,6 +35,8 @@ import java.util.function.IntFunction;
 import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
+import static org.embeddedt.embeddium.compat.mc.MinecraftVersionShimService.MINECRAFT_SHIM;
 
 public class SodiumTerrainPipeline {
 	private static final Supplier<Optional<AlphaTest>> terrainCutoutDefault = () -> Optional.of(AlphaTests.ONE_TENTH_ALPHA);
@@ -294,7 +295,7 @@ public class SodiumTerrainPipeline {
 		String namespace = matcher.group("namespace");
 		String path = matcher.group("path");
 
-		ResourceLocation identifier = ResourceLocationUtil.make(namespace, path);
+		ResourceLocation identifier = (ResourceLocation)MINECRAFT_SHIM.makeResourceLocation(namespace, path);
 		return "";
 	}
 

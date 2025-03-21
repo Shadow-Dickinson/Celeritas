@@ -1,6 +1,7 @@
 package org.embeddedt.embeddium.impl;
 
 
+import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.math.Axis;
 import net.irisshaders.iris.Iris;
 import net.irisshaders.iris.helpers.JomlConversions;
@@ -9,10 +10,13 @@ import net.irisshaders.iris.uniforms.CameraUniforms;
 import net.irisshaders.iris.uniforms.CapturedRenderingState;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
+import org.embeddedt.embeddium.compat.mc.IResourceLocation;
+import org.embeddedt.embeddium.compat.mc.MCNativeImage;
 import org.embeddedt.embeddium.compat.mc.MinecraftVersionShimService;
 import net.minecraft.client.Minecraft;
 import org.embeddedt.embeddium.impl.loader.common.EarlyLoaderServices;
@@ -21,10 +25,12 @@ import org.joml.Matrix4f;
 import org.joml.Vector3d;
 import org.joml.Vector4f;
 
+import java.io.IOException;
 import java.util.Objects;
 import java.util.stream.StreamSupport;
 
 public class MinecraftModernVersionShimImpl implements MinecraftVersionShimService {
+
     @Override
     public boolean getSmartCull() {
         return Minecraft.getInstance().smartCull;
@@ -293,5 +299,39 @@ public class MinecraftModernVersionShimImpl implements MinecraftVersionShimServi
         Vec3 pos = Minecraft.getInstance().getCameraEntity().getEyePosition(CapturedRenderingState.INSTANCE.getTickDelta());
         return new Vector3d(pos.x, pos.y, pos.z);
     }
-    
+
+    @Override
+    public MCNativeImage createNativeImage(int width, int height, boolean useCalloc) {
+        return (MCNativeImage)(Object) new NativeImage(width, height, useCalloc);
+    }
+
+    @Override
+    public MCNativeImage[] createNativeImageArray(int size) {
+        return (MCNativeImage[])(Object[])new NativeImage[size];
+    }
+
+    public IResourceLocation makeResourceLocation(String namespace, String path) {
+        //? if >=1.21
+        /*return (IResourceLocation)(Object) ResourceLocation.fromNamespaceAndPath(namespace, path);*/
+        //? if <1.21
+        return (IResourceLocation)(Object) new ResourceLocation(namespace, path);
+    }
+
+    public IResourceLocation makeResourceLocation(String str) {
+        //? if >=1.21 {
+        /*if(str.contains(":")) {
+            return (IResourceLocation)(Object) ResourceLocation.parse(str);
+        } else {
+            return (IResourceLocation)(Object) ResourceLocation.withDefaultNamespace(str);
+        }
+        *///?} else
+        return (IResourceLocation)(Object)new ResourceLocation(str);
+    }
+
+    @Override
+    public void reloadIris() throws IOException {
+        Iris.reload();
+    }
+
+
 }

@@ -14,10 +14,11 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.Property;
-import org.embeddedt.embeddium.impl.util.ResourceLocationUtil;
 
 import java.lang.reflect.Method;
 import java.util.*;
+
+import static org.embeddedt.embeddium.compat.mc.MinecraftVersionShimService.MINECRAFT_SHIM;
 
 public class BlockMaterialMapping {
 	public static Object2IntMap<BlockState> createBlockStateIdMap(Int2ObjectMap<List<BlockEntry>> blockPropertiesMap) {
@@ -38,7 +39,7 @@ public class BlockMaterialMapping {
 		Map<Block, RenderType> blockTypeIds = new Object2ObjectOpenHashMap<>();
 
 		blockPropertiesMap.forEach((id, blockType) -> {
-			ResourceLocation resourceLocation = ResourceLocationUtil.make(id.getNamespace(), id.getName());
+			ResourceLocation resourceLocation = (ResourceLocation)MINECRAFT_SHIM.makeResourceLocation(id.getNamespace(), id.getName());
 
             Block block = BuiltInRegistries.BLOCK.get(resourceLocation);
 
@@ -91,7 +92,7 @@ public class BlockMaterialMapping {
 		NamespacedId id = entry.id();
 		ResourceLocation resourceLocation;
 		try {
-			resourceLocation = ResourceLocationUtil.make(id.getNamespace(), id.getName());
+			resourceLocation = (ResourceLocation)MINECRAFT_SHIM.makeResourceLocation(id.getNamespace(), id.getName());
 		} catch (Exception exception) {
 			throw new IllegalStateException("Failed to get entry for " + intId, exception);
 		}

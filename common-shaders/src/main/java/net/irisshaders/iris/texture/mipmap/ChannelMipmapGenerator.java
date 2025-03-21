@@ -1,6 +1,6 @@
 package net.irisshaders.iris.texture.mipmap;
 
-import net.minecraft.util.FastColor;
+import static org.embeddedt.embeddium.compat.mc.ABGR32Service.ABGR32;
 
 public class ChannelMipmapGenerator extends AbstractMipmapGenerator {
 	protected final BlendFunction redFunc;
@@ -17,30 +17,30 @@ public class ChannelMipmapGenerator extends AbstractMipmapGenerator {
 
 	@Override
 	public int blend(int c0, int c1, int c2, int c3) {
-		return FastColor.ABGR32.color(
+		return ABGR32.color(
 			alphaFunc.blend(
-				FastColor.ABGR32.alpha(c0),
-				FastColor.ABGR32.alpha(c1),
-				FastColor.ABGR32.alpha(c2),
-				FastColor.ABGR32.alpha(c3)
+				ABGR32.alpha(c0),
+				ABGR32.alpha(c1),
+				ABGR32.alpha(c2),
+				ABGR32.alpha(c3)
 			),
 			blueFunc.blend(
-				FastColor.ABGR32.blue(c0),
-				FastColor.ABGR32.blue(c1),
-				FastColor.ABGR32.blue(c2),
-				FastColor.ABGR32.blue(c3)
+				ABGR32.blue(c0),
+				ABGR32.blue(c1),
+				ABGR32.blue(c2),
+				ABGR32.blue(c3)
 			),
 			greenFunc.blend(
-				FastColor.ABGR32.green(c0),
-				FastColor.ABGR32.green(c1),
-				FastColor.ABGR32.green(c2),
-				FastColor.ABGR32.green(c3)
+				ABGR32.green(c0),
+				ABGR32.green(c1),
+				ABGR32.green(c2),
+				ABGR32.green(c3)
 			),
 			redFunc.blend(
-				FastColor.ABGR32.red(c0),
-				FastColor.ABGR32.red(c1),
-				FastColor.ABGR32.red(c2),
-				FastColor.ABGR32.red(c3)
+				ABGR32.red(c0),
+				ABGR32.red(c1),
+				ABGR32.red(c2),
+				ABGR32.red(c3)
 			)
 		);
 	}

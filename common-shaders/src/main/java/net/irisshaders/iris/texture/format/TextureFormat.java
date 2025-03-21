@@ -2,8 +2,8 @@ package net.irisshaders.iris.texture.format;
 
 import net.irisshaders.iris.gl.IrisRenderSystem;
 import net.irisshaders.iris.texture.mipmap.CustomMipmapGenerator;
-import net.irisshaders.iris.texture.pbr.PBRType;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.irisshaders.iris.texture.prb.PBRType;
+import org.embeddedt.embeddium.compat.mc.MCAbstractTexture;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.opengl.GL11;
 
@@ -44,7 +44,7 @@ public interface TextureFormat {
 	 */
 	boolean canInterpolateValues(PBRType pbrType);
 
-	default void setupTextureParameters(PBRType pbrType, AbstractTexture texture) {
+	default void setupTextureParameters(PBRType pbrType, MCAbstractTexture texture) {
 		if (!canInterpolateValues(pbrType)) {
 			int minFilter = IrisRenderSystem.getTexParameteri(texture.getId(), GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER);
 			// Non-mipped filters begin at 0x2600 whereas mipped filters begin at 0x2700,

@@ -12,7 +12,6 @@ import net.minecraftforge.fml.ModList;
 //? if neoforge
 /*import net.neoforged.fml.ModList;*/
 import org.embeddedt.embeddium.impl.Celeritas;
-import org.embeddedt.embeddium.impl.util.ResourceLocationUtil;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -21,6 +20,8 @@ import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
+
+import static org.embeddedt.embeddium.compat.mc.MinecraftVersionShimService.MINECRAFT_SHIM;
 
 public class ModLogoUtil {
     private static final Set<String> erroredLogos = new HashSet<>();
@@ -69,7 +70,7 @@ public class ModLogoUtil {
                 logo.close();
                 throw new IOException("Logo for " + modId + " is not square");
             }
-            ResourceLocation texture = ResourceLocationUtil.make(Celeritas.MODID, "logo/" + modId);
+            ResourceLocation texture = (ResourceLocation)MINECRAFT_SHIM.makeResourceLocation(Celeritas.MODID, "logo/" + modId);
             Minecraft.getInstance().getTextureManager().register(texture, new DynamicTexture(
                     //? if >=1.21.5-alpha.25.7.a
                     /*() -> modId + " logo",*/

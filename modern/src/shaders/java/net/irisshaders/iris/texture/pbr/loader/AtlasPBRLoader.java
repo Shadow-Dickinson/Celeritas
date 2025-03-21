@@ -11,7 +11,7 @@ import net.irisshaders.iris.texture.mipmap.CustomMipmapGenerator;
 import net.irisshaders.iris.texture.mipmap.LinearBlendFunction;
 import net.irisshaders.iris.texture.pbr.PBRAtlasTexture;
 import net.irisshaders.iris.texture.pbr.PBRSpriteHolder;
-import net.irisshaders.iris.texture.pbr.PBRType;
+import net.irisshaders.iris.texture.prb.PBRType;
 import net.irisshaders.iris.texture.pbr.SpriteContentsExtension;
 import net.irisshaders.iris.texture.util.ImageManipulationUtil;
 import net.minecraft.client.renderer.texture.SpriteContents;
@@ -24,12 +24,14 @@ import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceMetadata;
 import net.minecraft.util.Mth;
-import org.embeddedt.embeddium.impl.util.ResourceLocationUtil;
+import org.embeddedt.embeddium.compat.mc.MCAbstractTexture;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Optional;
+
+import static org.embeddedt.embeddium.compat.mc.MinecraftVersionShimService.MINECRAFT_SHIM;
 
 public class AtlasPBRLoader implements PBRTextureLoader<TextureAtlas> {
 	public static final ChannelMipmapGenerator LINEAR_MIPMAP_GENERATOR = new ChannelMipmapGenerator(
@@ -71,12 +73,12 @@ public class AtlasPBRLoader implements PBRTextureLoader<TextureAtlas> {
 
 		if (normalAtlas != null) {
 			if (normalAtlas.tryUpload(atlasWidth, atlasHeight, mipLevel)) {
-				pbrTextureConsumer.acceptNormalTexture(normalAtlas);
+				pbrTextureConsumer.acceptNormalTexture((MCAbstractTexture) normalAtlas);
 			}
 		}
 		if (specularAtlas != null) {
 			if (specularAtlas.tryUpload(atlasWidth, atlasHeight, mipLevel)) {
-				pbrTextureConsumer.acceptSpecularTexture(specularAtlas);
+				pbrTextureConsumer.acceptSpecularTexture((MCAbstractTexture)specularAtlas);
 			}
 		}
 	}
@@ -158,7 +160,7 @@ public class AtlasPBRLoader implements PBRTextureLoader<TextureAtlas> {
 			}
 		}
 
-		ResourceLocation pbrSpriteName = ResourceLocationUtil.make(spriteName.getNamespace(), spriteName.getPath() + pbrType.getSuffix());
+		ResourceLocation pbrSpriteName = (ResourceLocation)MINECRAFT_SHIM.makeResourceLocation(spriteName.getNamespace(), spriteName.getPath() + pbrType.getSuffix());
 		PBRSpriteContents pbrSpriteContents = new PBRSpriteContents(pbrSpriteName, new FrameSize(frameWidth, frameHeight), nativeImage, /*? if <1.20.4 {*/ metadataSection /*?} else {*/ /*animationMetadata *//*?}*/, pbrType);
 		pbrSpriteContents.increaseMipLevel(mipLevel);
 		return new PBRTextureAtlasSprite(pbrSpriteName, pbrSpriteContents, atlasWidth, atlasHeight, sprite.getX(), sprite.getY(), sprite);
@@ -168,9 +170,9 @@ public class AtlasPBRLoader implements PBRTextureLoader<TextureAtlas> {
 		String path = pbrType.appendSuffix(spriteName.getPath());
 		// Temporary fix for CIT Resewn. CIT Resewn has sprites that are not in the textures/ folder, so a custom check must be used here to avoid that assumption.
 		if (path.startsWith("optifine/cit/")) {
-			return ResourceLocationUtil.make(spriteName.getNamespace(), path + ".png");
+			return (ResourceLocation)MINECRAFT_SHIM.makeResourceLocation(spriteName.getNamespace(), path + ".png");
 		}
-		return ResourceLocationUtil.make(spriteName.getNamespace(), "textures/" + path + ".png");
+		return (ResourceLocation)MINECRAFT_SHIM.makeResourceLocation(spriteName.getNamespace(), "textures/" + path + ".png");
 	}
 
 	protected static class PBRSpriteContents extends SpriteContents implements CustomMipmapGenerator.Provider {
