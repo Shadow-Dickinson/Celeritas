@@ -5,6 +5,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.math.Axis;
 import net.irisshaders.iris.Iris;
 import net.irisshaders.iris.helpers.JomlConversions;
+import net.irisshaders.iris.pipeline.WorldRenderingPipeline;
 import net.irisshaders.iris.shaderpack.DimensionId;
 import net.irisshaders.iris.uniforms.CameraUniforms;
 import net.irisshaders.iris.uniforms.CapturedRenderingState;
@@ -331,6 +332,11 @@ public class MinecraftModernVersionShimImpl implements MinecraftVersionShimServi
     @Override
     public void reloadIris() throws IOException {
         Iris.reload();
+    }
+
+    @Override
+    public boolean irisAllowConcurrentUpdate() {
+        return Iris.getPipelineManager().getPipeline().map(WorldRenderingPipeline::allowConcurrentCompute).orElse(false);
     }
 
 

@@ -83,4 +83,5 @@ public interface MinecraftVersionShimService {
 
     // TODO(mitchej123): Does this belong here?
     void reloadIris() throws IOException;
+    boolean irisAllowConcurrentUpdate();
 }

@@ -219,6 +219,11 @@ public class GLStateManagerImpl implements GLStateManagerService {
     }
 
     @Override
+    public int getActiveTextureAccessor() {
+        return GlStateManagerAccessor.getActiveTexture();
+    }
+
+    @Override
     public int getBoundTexture(int internalUnit) {
         return GlStateManagerAccessor.getTEXTURES()[internalUnit].binding;
     }

@@ -76,6 +76,7 @@ public interface GLStateManagerService {
     void bindTexture(int texture); // Non-standard signature
 
     int getActiveTexture(); // Mojang Addition
+    int getActiveTextureAccessor(); // Mojang Addition
     int getBoundTexture(int internalUnit); // Mojang Addition
     int getActiveBoundTexture(); // Mojang Addition
 

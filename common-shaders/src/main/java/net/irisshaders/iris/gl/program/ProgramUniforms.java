@@ -4,10 +4,10 @@ import java.nio.IntBuffer;
 import java.util.*;
 
 import static com.mitchej123.glsm.GLStateManagerService.GL_STATE_MANAGER;
+import static net.irisshaders.iris.IrisLogging.IRIS_LOGGER;
 import static org.embeddedt.embeddium.compat.mc.MinecraftVersionShimService.MINECRAFT_SHIM;
 
 import com.google.common.collect.ImmutableList;
-import net.irisshaders.iris.Iris;
 import net.irisshaders.iris.gl.IrisRenderSystem;
 import net.irisshaders.iris.gl.state.ValueUpdateNotifier;
 import net.irisshaders.iris.gl.uniform.DynamicLocationalUniformHolder;
@@ -293,7 +293,7 @@ public class ProgramUniforms {
 				locations.put(id, name);
 				uniformNames.put(name, type);
 			} else {
-				Iris.logger.warn("[" + this.name + "] Duplicate uniform: " + type.toString().toLowerCase() + " " + name);
+				IRIS_LOGGER.warn("[" + this.name + "] Duplicate uniform: " + type.toString().toLowerCase() + " " + name);
 
 				return OptionalInt.empty();
 			}
@@ -331,7 +331,7 @@ public class ProgramUniforms {
 						expectedName = "(unsupported type: " + getTypeName(type) + ")";
 					}
 
-					Iris.logger.error("[" + this.name + "] Wrong uniform type for " + name + ": Iris is providing " + provided + " but the program expects " + expectedName + ". Disabling that uniform.");
+					IRIS_LOGGER.error("[" + this.name + "] Wrong uniform type for " + name + ": Iris is providing " + provided + " but the program expects " + expectedName + ". Disabling that uniform.");
 
 					once.remove(name);
 					perTick.remove(name);
