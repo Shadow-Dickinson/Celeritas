@@ -2,7 +2,6 @@ package net.irisshaders.iris.config;
 
 import lombok.Getter;
 import lombok.Setter;
-import net.irisshaders.iris.Iris;
 import net.irisshaders.iris.gui.option.IrisVideoSettings;
 import net.irisshaders.iris.pathways.colorspace.ColorSpace;
 
@@ -13,6 +12,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.Properties;
+
+import static net.irisshaders.iris.IrisLogging.IRIS_LOGGER;
 
 /**
  * A class dedicated to storing the config values of shaderpacks. Right now it only stores the path to the current shaderpack
@@ -154,7 +155,7 @@ public class IrisConfig {
 			IrisVideoSettings.shadowDistance = Integer.parseInt(properties.getProperty("maxShadowRenderDistance", "32"));
 			IrisVideoSettings.colorSpace = ColorSpace.valueOf(properties.getProperty("colorSpace", "SRGB"));
 		} catch (IllegalArgumentException e) {
-			Iris.logger.error("Shadow distance setting reset; value is invalid.");
+			IRIS_LOGGER.error("Shadow distance setting reset; value is invalid.");
 			IrisVideoSettings.shadowDistance = 32;
 			IrisVideoSettings.colorSpace = ColorSpace.SRGB;
 			save();
