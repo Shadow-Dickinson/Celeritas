@@ -10,6 +10,10 @@ public class CapturedRenderingState {
 
 	private static final Vector3d ZERO_VECTOR_3d = new Vector3d();
 
+    // Used for 1.7.10
+    private final Vector3d cameraPosition = new Vector3d();
+    private float fov;
+
 	private Matrix4f gbufferModelView;
 	private Matrix4f gbufferProjection;
 	private Vector3d fogColor;
@@ -27,6 +31,22 @@ public class CapturedRenderingState {
 
 	private CapturedRenderingState() {
 	}
+
+
+    public float getFov() {
+        return fov;
+    }
+
+    public void setFov(float fov) {
+        this.fov = fov;
+    }
+
+    public void setCameraPosition(double x, double y, double z) {
+        cameraPosition.set(x, y, z);
+    }
+    public Vector3d getCameraPosition() {
+        return cameraPosition;
+    }
 
 	public Matrix4f getGbufferModelView() {
 		return gbufferModelView;

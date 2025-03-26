@@ -12,7 +12,7 @@ public class IrisExclusiveUniforms {
 
 		uniforms.uniform1i(UniformUpdateFrequency.PER_TICK, "currentColorSpace", () -> IrisVideoSettings.colorSpace.ordinal());
 
-		//All Iris-exclusive uniforms (uniforms which do not exist in either OptiFine or ShadersMod) should be registered here.
+		// All Iris-exclusive uniforms (uniforms which do not exist in either OptiFine or ShadersMod) should be registered here.
 		uniforms.uniform1f(UniformUpdateFrequency.PER_FRAME, "thunderStrength", MINECRAFT_SHIM::getThunderStrength);
 		uniforms.uniform1f(UniformUpdateFrequency.PER_TICK, "currentPlayerHealth", MINECRAFT_SHIM::getCurrentHealth);
 		uniforms.uniform1f(UniformUpdateFrequency.PER_TICK, "maxPlayerHealth", MINECRAFT_SHIM::getMaxHealth);
@@ -35,7 +35,6 @@ public class IrisExclusiveUniforms {
 
     public static class WorldInfoUniforms {
 		public static void addWorldInfoUniforms(UniformHolder uniforms) {
-			// TODO: Use level.dimensionType() coordinates for 1.18!
 			uniforms.uniform1i(UniformUpdateFrequency.PER_FRAME, "bedrockLevel", MINECRAFT_SHIM::getBedrockLevel);
 			uniforms.uniform1f(UniformUpdateFrequency.PER_FRAME, "cloudHeight", MINECRAFT_SHIM::getCloudHeight);
 			uniforms.uniform1i(UniformUpdateFrequency.PER_FRAME, "heightLimit", MINECRAFT_SHIM::getHeightLimit);

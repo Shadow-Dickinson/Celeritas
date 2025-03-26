@@ -1,4 +1,4 @@
-package org.taumc.celeritas.mixin;
+package org.taumc.celeritas.mixin.shaders;
 
 import net.irisshaders.iris.Iris;
 import net.minecraft.client.settings.GameSettings;
@@ -14,7 +14,7 @@ public class MixinGameSettings {
     private static boolean iris$initialized;
 
     @Inject(method="Lnet/minecraft/client/settings/GameSettings;loadOptions()V", at=@At("HEAD"))
-    private void angelica$InitializeShaders(CallbackInfo ci) {
+    private void celeritas$InitializeShaders(CallbackInfo ci) {
         if (iris$initialized) {
             return;
         }
