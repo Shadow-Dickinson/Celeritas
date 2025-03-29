@@ -1,7 +1,7 @@
 package net.irisshaders.iris.texture.pbr.loader;
 
 import net.irisshaders.iris.mixin.texture.SimpleTextureAccessor;
-import net.irisshaders.iris.texture.prb.PBRType;
+import net.irisshaders.iris.texture.pbr.PBRType;
 import net.minecraft.client.renderer.texture.SimpleTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;

@@ -2,7 +2,7 @@ package net.irisshaders.iris.texture.format;
 
 import net.irisshaders.iris.gl.IrisRenderSystem;
 import net.irisshaders.iris.texture.mipmap.CustomMipmapGenerator;
-import net.irisshaders.iris.texture.prb.PBRType;
+import net.irisshaders.iris.texture.pbr.PBRType;
 import org.embeddedt.embeddium.compat.mc.MCAbstractTexture;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.opengl.GL11;

@@ -1,7 +1,7 @@
 package net.irisshaders.iris.mixin.texture.pbr;
 
 import com.llamalad7.mixinextras.sugar.Local;
-import net.irisshaders.iris.texture.prb.PBRType;
+import net.irisshaders.iris.texture.pbr.PBRType;
 import net.minecraft.client.renderer.texture.atlas.sources.DirectoryLister;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;

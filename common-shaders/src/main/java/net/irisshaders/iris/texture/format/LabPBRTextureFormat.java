@@ -4,7 +4,7 @@ import net.irisshaders.iris.texture.mipmap.ChannelMipmapGenerator;
 import net.irisshaders.iris.texture.mipmap.CustomMipmapGenerator;
 import net.irisshaders.iris.texture.mipmap.DiscreteBlendFunction;
 import net.irisshaders.iris.texture.mipmap.LinearBlendFunction;
-import net.irisshaders.iris.texture.prb.PBRType;
+import net.irisshaders.iris.texture.pbr.PBRType;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;

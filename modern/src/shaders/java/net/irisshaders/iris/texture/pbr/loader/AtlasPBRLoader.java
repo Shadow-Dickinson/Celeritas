@@ -11,7 +11,7 @@ import net.irisshaders.iris.texture.mipmap.CustomMipmapGenerator;
 import net.irisshaders.iris.texture.mipmap.LinearBlendFunction;
 import net.irisshaders.iris.texture.pbr.PBRAtlasTexture;
 import net.irisshaders.iris.texture.pbr.PBRSpriteHolder;
-import net.irisshaders.iris.texture.prb.PBRType;
+import net.irisshaders.iris.texture.pbr.PBRType;
 import net.irisshaders.iris.texture.pbr.SpriteContentsExtension;
 import net.irisshaders.iris.texture.util.ImageManipulationUtil;
 import net.minecraft.client.renderer.texture.SpriteContents;

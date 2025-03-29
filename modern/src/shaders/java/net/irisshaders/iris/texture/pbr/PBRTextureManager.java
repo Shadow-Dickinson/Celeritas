@@ -15,7 +15,6 @@ import net.irisshaders.iris.texture.TextureTracker;
 import net.irisshaders.iris.texture.pbr.loader.PBRTextureLoader;
 import net.irisshaders.iris.texture.pbr.loader.PBRTextureLoader.PBRTextureConsumer;
 import net.irisshaders.iris.texture.pbr.loader.PBRTextureLoaderRegistry;
-import net.irisshaders.iris.texture.prb.PBRType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.Dumpable;
