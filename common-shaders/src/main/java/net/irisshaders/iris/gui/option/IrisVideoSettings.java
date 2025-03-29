@@ -1,7 +1,7 @@
 package net.irisshaders.iris.gui.option;
 
-import net.irisshaders.iris.api.v0.IrisApi;
 import net.irisshaders.iris.pathways.colorspace.ColorSpace;
+import org.taumc.celeritas.api.v0.CeleritasShadersApi;
 
 
 public class IrisVideoSettings {
@@ -9,10 +9,10 @@ public class IrisVideoSettings {
 	public static ColorSpace colorSpace = ColorSpace.SRGB;
 
 	public static int getOverriddenShadowDistance(int base) {
-		return IrisApi.getInstance().getOverriddenShadowDistance(base);
+		return CeleritasShadersApi.getInstance().getOverriddenShadowDistance(base);
 	}
 
 	public static boolean isShadowDistanceSliderEnabled() {
-		return IrisApi.getInstance().isShadowDistanceSliderEnabled();
+		return CeleritasShadersApi.getInstance().isShadowDistanceSliderEnabled();
 	}
 }

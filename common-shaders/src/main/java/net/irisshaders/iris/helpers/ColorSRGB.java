@@ -1,6 +1,6 @@
 package net.irisshaders.iris.helpers;
 
-import static org.embeddedt.embeddium.compat.mc.ABGR32Service.ABGR32;
+import org.embeddedt.embeddium.api.util.ColorABGR;
 
 /**
  * This is a port of the fast-srgb8 library from thomcc on <a href="https://github.com/thomcc/fast-srgb8">GitHub</a>.
@@ -84,7 +84,7 @@ public class ColorSRGB {
 	 * @param a The alpha-component in linear RGB space (0 to 255)
 	 */
 	public static int linearToSrgb(float r, float g, float b, int a) {
-		return ABGR32.color(a, linearToSrgb(b), linearToSrgb(g), linearToSrgb(r));
+		return ColorABGR.pack(linearToSrgb(r), linearToSrgb(g), linearToSrgb(b), a);
 	}
 
 	/**

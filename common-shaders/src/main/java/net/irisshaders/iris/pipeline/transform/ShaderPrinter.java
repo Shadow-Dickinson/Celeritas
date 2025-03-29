@@ -1,7 +1,7 @@
 package net.irisshaders.iris.pipeline.transform;
 
-import net.irisshaders.iris.api.v0.IrisApi;
 import org.apache.commons.io.FilenameUtils;
+import org.taumc.celeritas.api.v0.CeleritasShadersApi;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -57,7 +57,7 @@ public class ShaderPrinter {
 	public static class ProgramPrintBuilder {
 		// copy the debug flag if for some reason the debug flag changes during the
 		// lifetime of this builder object
-		private final boolean isActive = IrisApi.getInstance().areDebugOptionsEnabled();
+		private final boolean isActive = CeleritasShadersApi.getInstance().areDebugOptionsEnabled();
 
 		// the prefix is created at instantiation time so that all sources attached to
 		// this builder use the same counter prefix
