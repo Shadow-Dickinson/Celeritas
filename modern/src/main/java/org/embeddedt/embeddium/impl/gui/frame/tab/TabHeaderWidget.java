@@ -8,13 +8,12 @@ import net.minecraft.client.Minecraft;
 //$ guigfx
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
+import org.embeddedt.embeddium.impl.util.ResourceLocationUtil;
 
 import java.util.Objects;
 
-import static org.embeddedt.embeddium.compat.mc.MinecraftVersionShimService.MINECRAFT_SHIM;
-
 public class TabHeaderWidget extends FlatButtonWidget {
-    private static final ResourceLocation FALLBACK_LOCATION = (ResourceLocation)MINECRAFT_SHIM.makeResourceLocation("textures/misc/unknown_pack.png");
+    private static final ResourceLocation FALLBACK_LOCATION = ResourceLocationUtil.make("textures/misc/unknown_pack.png");
 
     private final ResourceLocation logoTexture;
 

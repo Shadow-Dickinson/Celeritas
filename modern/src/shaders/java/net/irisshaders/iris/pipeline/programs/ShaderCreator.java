@@ -35,6 +35,7 @@ import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import org.apache.commons.io.IOUtils;
+import org.embeddedt.embeddium.impl.util.ComponentUtil;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -236,7 +237,7 @@ public class ShaderCreator {
 
         private static PackResources fabricateResourcePack() {
             //? if >=1.20.6 {
-            /*return new PathPackResources(new PackLocationInfo("<iris shaderpack shaders>", Component.literal("iris"), PackSource.BUILT_IN, Optional.of(new KnownPack("iris", "shader", "1.0"))), PlatformUtil.getConfigDir());
+            /*return new PathPackResources(new PackLocationInfo("<iris shaderpack shaders>", ComponentUtil.literal("iris"), PackSource.BUILT_IN, Optional.of(new KnownPack("iris", "shader", "1.0"))), PLATFORM_UTIL.getConfigDir());
             *///?} else
             return new PathPackResources("<iris shaderpack shaders>", PLATFORM_UTIL.getConfigDir(), true);
         }

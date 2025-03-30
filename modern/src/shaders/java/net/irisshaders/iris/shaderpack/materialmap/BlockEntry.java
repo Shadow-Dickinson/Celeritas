@@ -10,6 +10,7 @@ import net.minecraft.core.registries.Registries;
 //?}
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
+import org.embeddedt.embeddium.impl.util.ResourceLocationUtil;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collections;
@@ -108,7 +109,7 @@ public record BlockEntry(NamespacedId id, Map<String, String> propertyPredicates
             return Collections.singletonList(this);
         } else {
             //? if >=1.19.3 {
-            var tag = TagKey.create(Registries.BLOCK, (ResourceLocation)MINECRAFT_SHIM.makeResourceLocation(id.getNamespace().toLowerCase(Locale.ROOT), id.getName().toLowerCase(Locale.ROOT)));
+            var tag = TagKey.create(Registries.BLOCK, ResourceLocationUtil.make(id.getNamespace().toLowerCase(Locale.ROOT), id.getName().toLowerCase(Locale.ROOT)));
             var tagOpt = BuiltInRegistries.BLOCK.getTag(tag);
             //?} else {
             /*var tag = TagKey.create(Registry.BLOCK_REGISTRY, ResourceLocationUtil.make(id.getNamespace().toLowerCase(Locale.ROOT), id.getName().toLowerCase(Locale.ROOT)));

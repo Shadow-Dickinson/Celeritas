@@ -24,6 +24,7 @@ import net.irisshaders.iris.uniforms.CommonUniforms;
 import net.irisshaders.iris.uniforms.builtin.BuiltinReplacementUniforms;
 import net.irisshaders.iris.uniforms.custom.CustomUniforms;
 import net.minecraft.resources.ResourceLocation;
+import org.embeddedt.embeddium.impl.util.ResourceLocationUtil;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -295,7 +296,7 @@ public class SodiumTerrainPipeline {
 		String namespace = matcher.group("namespace");
 		String path = matcher.group("path");
 
-		ResourceLocation identifier = (ResourceLocation)MINECRAFT_SHIM.makeResourceLocation(namespace, path);
+		ResourceLocation identifier = ResourceLocationUtil.make(namespace, path);
 		return "";
 	}
 
