@@ -1,12 +1,12 @@
 package org.embeddedt.embeddium.impl.util;
 
 import java.nio.file.Path;
+import org.embeddedt.embeddium.compat.mc.PlatformUtilService;
 
 //? if forge {
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.loading.FMLLoader;
 import net.minecraftforge.fml.loading.FMLPaths;
-import org.embeddedt.embeddium.compat.mc.PlatformUtilService;
 
 public class PlatformUtilImpl implements PlatformUtilService {
     public boolean isLoadValid() {
