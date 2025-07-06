@@ -12,6 +12,10 @@ public abstract class GlAbstractTessellation implements GlTessellation {
         this.bindings = bindings;
     }
 
+    public void init(CommandList commandList) {
+
+    }
+
     protected void bindAttributes(CommandList commandList) {
         for (TessellationBinding binding : this.bindings) {
             commandList.bindBuffer(binding.target(), binding.buffer());

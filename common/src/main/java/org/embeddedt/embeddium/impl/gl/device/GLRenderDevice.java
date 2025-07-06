@@ -9,6 +9,7 @@ import org.embeddedt.embeddium.impl.gl.tessellation.*;
 import org.embeddedt.embeddium.impl.gl.util.EnumBitField;
 import org.lwjgl.opengl.*;
 import java.nio.ByteBuffer;
+import java.util.function.BiFunction;
 
 public class GLRenderDevice implements RenderDevice {
     private final GlStateTracker stateTracker = new GlStateTracker();
@@ -24,6 +25,7 @@ public class GLRenderDevice implements RenderDevice {
     public static Runnable VANILLA_STATE_RESETTER = () -> {
         throw new IllegalStateException("The host mod should replace the VANILLA_STATE_RESETTER with an implementation specific to the platform.");
     };
+    public static BiFunction<GlVertexArray, TessellationBinding[], GlAbstractTessellation> GL_TESSELLATION_PROVIDER = GlVertexArrayTessellation::new;
 
     @Override
     public CommandList createCommandList() {
@@ -257,7 +259,7 @@ public class GLRenderDevice implements RenderDevice {
 
         @Override
         public GlTessellation createTessellation(TessellationBinding[] bindings) {
-            GlVertexArrayTessellation tessellation = new GlVertexArrayTessellation(new GlVertexArray(), bindings);
+            GlAbstractTessellation tessellation = GL_TESSELLATION_PROVIDER.apply(new GlVertexArray(), bindings);
             tessellation.init(this);
 
             return tessellation;
