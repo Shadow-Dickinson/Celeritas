@@ -62,12 +62,7 @@ public class SodiumGameOptionPages {
                         .setTooltip(ComponentUtil.translatable("sodium.options.gui_scale.tooltip"))
                         .setControl(option -> new SliderControl(option, 0, MuiGuiScaleHook.getMaxGuiScale(), 1, ControlValueFormatter.guiScale()))
                         .setBinding((opts, value) -> {
-                            // Convert Auto to the highest possible scale, because on 1.12.2 Auto breaks ScrollableFrame
-                            if (value == 0) {
-                                opts.guiScale = MuiGuiScaleHook.getMaxGuiScale();
-                            } else {
-                                opts.guiScale = value;
-                            }
+                            opts.guiScale = value;
 
                             Minecraft mc = Minecraft.getMinecraft();
                             mc.resize(mc.displayWidth, mc.displayHeight);

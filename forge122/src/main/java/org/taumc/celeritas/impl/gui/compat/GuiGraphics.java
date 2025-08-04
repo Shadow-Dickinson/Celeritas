@@ -3,6 +3,7 @@ package org.taumc.celeritas.impl.gui.compat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.text.ITextComponent;
 import org.lwjgl.opengl.GL20C;
@@ -27,9 +28,11 @@ public class GuiGraphics {
     public void enableScissor(int x, int y, int x2, int y2) {
         int width = x2 - x + 1;
         int height = y2 - y + 1;
-        int scale = Minecraft.getMinecraft().gameSettings.guiScale;
+        var mc = Minecraft.getMinecraft();
+        ScaledResolution scaledresolution = new ScaledResolution(mc);
+        int scale = scaledresolution.getScaleFactor();
         GL20C.glEnable(3089);
-        GL20C.glScissor(x * scale, Minecraft.getMinecraft().displayHeight - (y + height) * scale, width * scale, height * scale);
+        GL20C.glScissor(x * scale, mc.displayHeight - (y + height) * scale, width * scale, height * scale);
     }
 
     public void disableScissor() {
