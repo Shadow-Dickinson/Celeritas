@@ -1,6 +1,5 @@
 package org.taumc.celeritas.impl.gui.frame.components;
 
-import com.google.common.base.Predicates;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
@@ -75,7 +74,7 @@ public class SearchTextFieldModel {
     }
 
     public Predicate<Option<?>> getOptionPredicate() {
-        return selectedOptions == allOptions ? Predicates.alwaysTrue() : selectedOptions::contains;
+        return selectedOptions == allOptions ? (o -> true) : selectedOptions::contains;
     }
 
     private void onChanged(String newText) {

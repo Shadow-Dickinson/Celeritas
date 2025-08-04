@@ -1,6 +1,5 @@
 package org.taumc.celeritas.impl.gui.frame;
 
-import com.google.common.base.Predicates;
 import com.google.common.collect.UnmodifiableIterator;
 
 import java.util.ArrayList;
@@ -190,7 +189,7 @@ public class OptionPageFrame extends AbstractFrame {
         private Dim2i dim;
         private boolean renderOutline;
         private OptionPage page;
-        private Predicate<Option<?>> optionFilter = Predicates.alwaysTrue();
+        private Predicate<Option<?>> optionFilter = o -> true;
 
         public Builder setDimension(Dim2i dim) {
             this.dim = dim;
