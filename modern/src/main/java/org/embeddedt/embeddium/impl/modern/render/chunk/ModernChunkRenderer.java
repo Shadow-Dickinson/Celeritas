@@ -30,5 +30,7 @@ public class ModernChunkRenderer extends DefaultChunkRenderer {
 
     @Override
     protected void configureShaderInterface(ChunkShaderInterface shader) {
+        shader.setTextureSlot(ChunkShaderTextureSlot.BLOCK, 0);
+        shader.setTextureSlot(ChunkShaderTextureSlot.LIGHT, 2);
     }
 }
