@@ -27,7 +27,7 @@ import org.taumc.celeritas.impl.command.TogglePassCommand;
 import org.taumc.celeritas.impl.gui.SodiumGameOptions;
 import org.taumc.celeritas.impl.render.terrain.CeleritasWorldRenderer;
 
-@Mod(modid = "celeritas",useMetadata = true)
+@Mod(modid = CeleritasVintage.MODID, useMetadata = true)
 public class CeleritasVintage {
     public static final String MODID = "celeritas";
     private static final Logger LOGGER = LogManager.getLogger("Celeritas");
@@ -37,7 +37,7 @@ public class CeleritasVintage {
     @EventHandler
     public void onConstruct(FMLConstructionEvent event) {
         GLRenderDevice.VANILLA_STATE_RESETTER = () -> OpenGlHelper.glBindBuffer(OpenGlHelper.GL_ARRAY_BUFFER, 0);
-        VERSION = Loader.instance().getIndexedModList().get("celeritas").getVersion();
+        VERSION = Loader.instance().getIndexedModList().get(MODID).getVersion();
         MinecraftForge.EVENT_BUS.register(this);
     }
 
@@ -51,24 +51,32 @@ public class CeleritasVintage {
 
     @SubscribeEvent
     public void onF3Text(RenderGameOverlayEvent.Text event) {
-        if (Minecraft.getMinecraft().gameSettings.showDebugInfo) {
-            ArrayList<String> strings = event.getRight();
-            strings.add("");
-            strings.add("%s%s Renderer (%s)".formatted(ChatFormatting.GREEN, "Celeritas", VERSION));
-            if (!Minecraft.getMinecraft().isReducedDebug()) {
-                CeleritasWorldRenderer renderer = CeleritasWorldRenderer.instanceNullable();
-                if (renderer != null) {
-                    strings.addAll(renderer.getDebugStrings());
-                }
+        if (!Minecraft.getMinecraft().gameSettings.showDebugInfo) {
+            return;
+        }
 
-                for (int i = 0; i < strings.size(); ++i) {
-                    String str = strings.get(i);
-                    if (str.startsWith("Allocated:")) {
-                        strings.add(i + 1, getNativeMemoryString());
-                        break;
-                    }
-                }
+        var strings = event.getRight();
+        strings.add("");
+        strings.add("%s%s Renderer (%s)".formatted(ChatFormatting.GREEN, "Celeritas", VERSION));
 
+        // Embeddium: Show a lot less with reduced debug info
+        if (Minecraft.getMinecraft().isReducedDebug()) {
+            return;
+        }
+
+        var renderer = CeleritasWorldRenderer.instanceNullable();
+
+        if (renderer != null) {
+            strings.addAll(renderer.getDebugStrings());
+        }
+
+        for (int i = 0; i < strings.size(); i++) {
+            String str = strings.get(i);
+
+            if (str.startsWith("Allocated:")) {
+                strings.add(i + 1, getNativeMemoryString());
+
+                break;
             }
         }
     }
