@@ -1,6 +1,10 @@
 package org.taumc.celeritas;
 
 import com.mojang.realmsclient.gui.ChatFormatting;
+
+import java.lang.management.ManagementFactory;
+import java.util.ArrayList;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.launchwrapper.Launch;
@@ -9,6 +13,8 @@ import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.ModContainer;
+import net.minecraftforge.fml.common.Mod.EventHandler;
 import net.minecraftforge.fml.common.event.FMLConstructionEvent;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -18,60 +24,51 @@ import org.embeddedt.embeddium.impl.common.util.MathUtil;
 import org.embeddedt.embeddium.impl.common.util.NativeBuffer;
 import org.embeddedt.embeddium.impl.gl.device.GLRenderDevice;
 import org.taumc.celeritas.impl.command.TogglePassCommand;
+import org.taumc.celeritas.impl.gui.SodiumGameOptions;
 import org.taumc.celeritas.impl.render.terrain.CeleritasWorldRenderer;
 
-import java.lang.management.ManagementFactory;
-
-@Mod(modid = CeleritasVintage.MODID, useMetadata = true)
+@Mod(modid = "celeritas",useMetadata = true)
 public class CeleritasVintage {
     public static final String MODID = "celeritas";
     private static final Logger LOGGER = LogManager.getLogger("Celeritas");
     public static String VERSION;
+    private static final SodiumGameOptions CONFIG = loadConfig();
 
-    @Mod.EventHandler
+    @EventHandler
     public void onConstruct(FMLConstructionEvent event) {
-        GLRenderDevice.VANILLA_STATE_RESETTER = () -> {
-            OpenGlHelper.glBindBuffer(OpenGlHelper.GL_ARRAY_BUFFER, 0);
-        };
-        VERSION = Loader.instance().getIndexedModList().get(MODID).getVersion();
+        GLRenderDevice.VANILLA_STATE_RESETTER = () -> OpenGlHelper.glBindBuffer(OpenGlHelper.GL_ARRAY_BUFFER, 0);
+        VERSION = Loader.instance().getIndexedModList().get("celeritas").getVersion();
         MinecraftForge.EVENT_BUS.register(this);
     }
 
-    @Mod.EventHandler
+    @EventHandler
     public void onInit(FMLInitializationEvent event) {
         if ((Boolean) Launch.blackboard.get("fml.deobfuscatedEnvironment")) {
             ClientCommandHandler.instance.registerCommand(new TogglePassCommand());
         }
+
     }
 
     @SubscribeEvent
     public void onF3Text(RenderGameOverlayEvent.Text event) {
-        if (!Minecraft.getMinecraft().gameSettings.showDebugInfo) {
-            return;
-        }
+        if (Minecraft.getMinecraft().gameSettings.showDebugInfo) {
+            ArrayList<String> strings = event.getRight();
+            strings.add("");
+            strings.add("%s%s Renderer (%s)".formatted(ChatFormatting.GREEN, "Celeritas", VERSION));
+            if (!Minecraft.getMinecraft().isReducedDebug()) {
+                CeleritasWorldRenderer renderer = CeleritasWorldRenderer.instanceNullable();
+                if (renderer != null) {
+                    strings.addAll(renderer.getDebugStrings());
+                }
 
-        var strings = event.getRight();
-        strings.add("");
-        strings.add("%s%s Renderer (%s)".formatted(ChatFormatting.GREEN, "Celeritas", VERSION));
+                for (int i = 0; i < strings.size(); ++i) {
+                    String str = strings.get(i);
+                    if (str.startsWith("Allocated:")) {
+                        strings.add(i + 1, getNativeMemoryString());
+                        break;
+                    }
+                }
 
-        // Embeddium: Show a lot less with reduced debug info
-        if (Minecraft.getMinecraft().isReducedDebug()) {
-            return;
-        }
-
-        var renderer = CeleritasWorldRenderer.instanceNullable();
-
-        if (renderer != null) {
-            strings.addAll(renderer.getDebugStrings());
-        }
-
-        for (int i = 0; i < strings.size(); i++) {
-            String str = strings.get(i);
-
-            if (str.startsWith("Allocated:")) {
-                strings.add(i + 1, getNativeMemoryString());
-
-                break;
             }
         }
     }
@@ -86,5 +83,25 @@ public class CeleritasVintage {
 
     public static Logger logger() {
         return LOGGER;
+    }
+
+    private static SodiumGameOptions loadConfig() {
+        try {
+            return SodiumGameOptions.load();
+        } catch (Exception e) {
+            LOGGER.error("Failed to load configuration file", e);
+            LOGGER.error("Using default configuration file in read-only mode");
+            SodiumGameOptions config = new SodiumGameOptions();
+            config.setReadOnly();
+            return config;
+        }
+    }
+
+    public static SodiumGameOptions options() {
+        if (CONFIG == null) {
+            throw new IllegalStateException("Config not yet available");
+        } else {
+            return CONFIG;
+        }
     }
 }
