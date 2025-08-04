@@ -127,8 +127,6 @@ public class SodiumGameOptions {
         public boolean useTranslucentFaceSorting = true;
         public boolean useRenderPassOptimization = true;
         public boolean useRenderPassConsolidation = true;
-        public boolean useFasterClouds = true;
-        public boolean useNoErrorGLContext = true;
         public AsyncOcclusionMode asyncOcclusionMode;
 
         public PerformanceSettings() {
@@ -137,10 +135,6 @@ public class SodiumGameOptions {
     }
 
     public static class AdvancedSettings {
-        public boolean enableMemoryTracing = false;
-        public boolean useAdvancedStagingBuffers = true;
-        public boolean disableIncompatibleModWarnings = false;
-        public boolean enableCeleritasIncognitoMode = false;
         public int cpuRenderAheadLimit = 3;
     }
 
@@ -148,14 +142,11 @@ public class SodiumGameOptions {
         public GraphicsQuality weatherQuality;
         public GraphicsQuality leavesQuality;
         public boolean enableVignette;
-        @SerializedName("use_quad_normals_for_shading_v2")
-        public boolean useQuadNormalsForShading;
 
         public QualitySettings() {
             this.weatherQuality = SodiumGameOptions.GraphicsQuality.DEFAULT;
             this.leavesQuality = SodiumGameOptions.GraphicsQuality.DEFAULT;
             this.enableVignette = true;
-            this.useQuadNormalsForShading = true;
         }
     }
 

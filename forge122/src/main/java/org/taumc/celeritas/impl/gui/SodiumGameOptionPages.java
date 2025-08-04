@@ -250,19 +250,6 @@ public class SodiumGameOptionPages {
                         .build())
                 .build());
 
-        groups.add(OptionGroup.createBuilder()
-                .setId(StandardOptions.Group.LIGHTING)
-                .add(OptionImpl.createBuilder(boolean.class, sodiumOpts)
-                        .setId(StandardOptions.Option.USE_QUAD_NORMALS_FOR_LIGHTING)
-                        .setControl(TickBoxControl::new)
-                        .setImpact(OptionImpact.LOW)
-                        .setBinding((opts, value) -> opts.quality.useQuadNormalsForShading = value, opts -> opts.quality.useQuadNormalsForShading)
-                        .setEnabled(false)
-                        .setFlags(OptionFlag.REQUIRES_RENDERER_RELOAD)
-                        .build())
-
-                .build());
-
         return new OptionPage(ComponentUtil.translatable("sodium.options.pages.quality"), ImmutableList.copyOf(groups));
     }
 
@@ -356,7 +343,6 @@ public class SodiumGameOptionPages {
                         .setImpact(OptionImpact.HIGH)
                         .setBinding((opts, value) -> opts.performance.animateOnlyVisibleTextures = value, opts -> opts.performance.animateOnlyVisibleTextures)
                         .setFlags(OptionFlag.REQUIRES_RENDERER_UPDATE)
-                        .setEnabled(false)
                         .build()
                 )
                 .add(OptionImpl.createBuilder(boolean.class, sodiumOpts)
@@ -376,26 +362,6 @@ public class SodiumGameOptionPages {
                         .setImpact(OptionImpact.LOW)
                         .setBinding((opts, value) -> opts.performance.useRenderPassOptimization = value, opts -> opts.performance.useRenderPassOptimization)
                         .setFlags(OptionFlag.REQUIRES_RENDERER_RELOAD)
-                        .setEnabled(false)
-                        .build())
-                .add(OptionImpl.createBuilder(boolean.class, sodiumOpts)
-                        .setId(StandardOptions.Option.USE_FASTER_CLOUDS)
-                        .setName(ComponentUtil.translatable("celeritas.options.use_faster_clouds.name"))
-                        .setTooltip(ComponentUtil.translatable("celeritas.options.use_faster_clouds.tooltip"))
-                        .setControl(TickBoxControl::new)
-                        .setImpact(OptionImpact.LOW)
-                        .setBinding((opts, value) -> opts.performance.useFasterClouds = value, opts -> opts.performance.useFasterClouds)
-                        .setEnabled(false)
-                        .build())
-                .add(OptionImpl.createBuilder(boolean.class, sodiumOpts)
-                        .setId(StandardOptions.Option.NO_ERROR_CONTEXT)
-                        .setName(ComponentUtil.translatable("sodium.options.use_no_error_context.name"))
-                        .setTooltip(ComponentUtil.translatable("sodium.options.use_no_error_context.tooltip"))
-                        .setControl(TickBoxControl::new)
-                        .setImpact(OptionImpact.LOW)
-                        .setBinding((opts, value) -> opts.performance.useNoErrorGLContext = value, opts -> opts.performance.useNoErrorGLContext)
-                        .setEnabled(supportsNoErrorContext())
-                        .setFlags(OptionFlag.REQUIRES_GAME_RESTART)
                         .build())
                 .build());
 
@@ -407,18 +373,6 @@ public class SodiumGameOptionPages {
 
         groups.add(OptionGroup.createBuilder()
                 .setId(StandardOptions.Group.CPU_SAVING)
-                .add(OptionImpl.createBuilder(boolean.class, sodiumOpts)
-                        .setId(StandardOptions.Option.PERSISTENT_MAPPING)
-                        .setName(ComponentUtil.translatable("sodium.options.use_persistent_mapping.name"))
-                        .setTooltip(ComponentUtil.translatable("sodium.options.use_persistent_mapping.tooltip"))
-                        .setControl(TickBoxControl::new)
-                        .setImpact(OptionImpact.MEDIUM)
-                        .setEnabled(MappedStagingBuffer.isSupported(RenderDevice.INSTANCE))
-                        .setBinding((opts, value) -> opts.advanced.useAdvancedStagingBuffers = value, opts -> opts.advanced.useAdvancedStagingBuffers)
-                        .setFlags(OptionFlag.REQUIRES_RENDERER_RELOAD)
-                        .setEnabled(false)
-                        .build()
-                )
                 .add(OptionImpl.createBuilder(int.class, sodiumOpts)
                         .setId(StandardOptions.Option.CPU_FRAMES_AHEAD)
                         .setName(ComponentUtil.translatable("sodium.options.cpu_render_ahead_limit.name"))
@@ -430,10 +384,6 @@ public class SodiumGameOptionPages {
                 .build());
 
         return new OptionPage(ComponentUtil.translatable("sodium.options.pages.advanced"), ImmutableList.copyOf(groups));
-    }
-
-    private static boolean supportsNoErrorContext() {
-        return false;
     }
 
     public static OptionStorage<GameSettings> getVanillaOpts() {
