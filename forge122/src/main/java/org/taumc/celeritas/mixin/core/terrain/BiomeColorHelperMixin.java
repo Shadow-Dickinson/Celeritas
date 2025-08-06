@@ -17,12 +17,12 @@ public class BiomeColorHelperMixin {
     @Overwrite
     private static int getColorAtPos(IBlockAccess blockAccess, BlockPos pos, BiomeColorHelper.ColorResolver colorResolver)
     {
-        int radius = CeleritasVintage.options().quality.biomeBlendRadius;
-
-        if (blockAccess instanceof CeleritasBlockAccess && radius == 0) {
+        if (blockAccess instanceof CeleritasBlockAccess) {
             // Use Sodium's more efficient biome cache
             return ((CeleritasBlockAccess)blockAccess).getBlockTint(pos, colorResolver);
         }
+
+        int radius = CeleritasVintage.options().quality.biomeBlendRadius;
         if (radius == 0) {
             return colorResolver.getColorAtPos(blockAccess.getBiome(pos), pos);
         } else {
