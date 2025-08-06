@@ -5,6 +5,7 @@ import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.biome.BiomeColorHelper;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
+import org.taumc.celeritas.CeleritasVintage;
 import org.taumc.celeritas.impl.world.cloned.CeleritasBlockAccess;
 
 @Mixin(value = BiomeColorHelper.class, priority = 1200)
@@ -16,11 +17,12 @@ public class BiomeColorHelperMixin {
     @Overwrite
     private static int getColorAtPos(IBlockAccess blockAccess, BlockPos pos, BiomeColorHelper.ColorResolver colorResolver)
     {
-        if (blockAccess instanceof CeleritasBlockAccess) {
+        int radius = CeleritasVintage.options().quality.biomeBlendRadius;
+
+        if (blockAccess instanceof CeleritasBlockAccess && radius == 0) {
             // Use Sodium's more efficient biome cache
             return ((CeleritasBlockAccess)blockAccess).getBlockTint(pos, colorResolver);
         }
-        int radius = 3; // TODO make configurable
         if (radius == 0) {
             return colorResolver.getColorAtPos(blockAccess.getBiome(pos), pos);
         } else {
@@ -46,4 +48,3 @@ public class BiomeColorHelperMixin {
         }
     }
 }
-
