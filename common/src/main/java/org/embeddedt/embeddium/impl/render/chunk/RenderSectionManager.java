@@ -83,6 +83,8 @@ public abstract class RenderSectionManager {
 
     private final Object2ObjectOpenHashMap<TerrainRenderPass, TimerQueryManager> renderPassDrawTimers = new Object2ObjectOpenHashMap<>();
 
+    protected final ReferenceSet<RenderSection> sectionsRequestingUpdate = new ReferenceOpenHashSet<>();
+
     @Deprecated
     public RenderSectionManager(RenderPassConfiguration<?> configuration, Supplier<ChunkBuildContext> contextSupplier,
                                 BiFunction<RenderDevice, RenderPassConfiguration<?>, ChunkRenderer> chunkRenderer,
@@ -368,8 +370,26 @@ public abstract class RenderSectionManager {
         return false;
     }
 
+    /**
+     * Inject sections that requested a rebuild between graph updates into the appropriate rebuild lists.
+     */
+    private void promoteInterimRebuildList() {
+        var rebuildLists = this.getCurrentRenderListManager().getRebuildLists().byUpdateType();
+        for (var section : this.sectionsRequestingUpdate) {
+            rebuildLists.get(section.getPendingUpdate()).add(section);
+        }
+    }
+
     public void updateChunks(boolean updateImmediately) {
         this.regions.update();
+
+        // Promotion of the interim rebuild list is not required if a graph update is requested, as the graph
+        // generates a new rebuild list anyway
+        if (!this.renderListManager.isNeedsUpdate() && !sectionsRequestingUpdate.isEmpty()) {
+            this.promoteInterimRebuildList();
+        }
+
+        this.sectionsRequestingUpdate.clear();
 
         if (!rebuildListHasUpdates()) {
             return;
@@ -408,6 +428,12 @@ public abstract class RenderSectionManager {
         for (var result : results) {
             result.delete();
         }
+
+        // Forcefully mark the graph as needing updates if the previous render list detected an overflow of the
+        // update queue. This is necessary to queue those additional chunks.
+        if (this.getCurrentRenderListManager().getRebuildLists().hasAdditionalUpdates()) {
+            this.markGraphDirty();
+        }
     }
 
     public final void tickVisibleRenders() {
@@ -421,11 +447,15 @@ public abstract class RenderSectionManager {
 
         for (var result : filtered) {
             if(result.info != null) {
-                // The chunk graph must be rebuilt whenever a section is remeshed, in order to consider changes in
-                // geometry, visibility data, etc.
-                this.markGraphDirty();
+                boolean changed = this.updateSectionInfo(result.render, result.info);
 
-                this.updateSectionInfo(result.render, result.info);
+                if (changed) {
+                    // The chunk graph must be rebuilt if the render section reports the info has changed. This
+                    // could indicate an occlusion data update, block entity addition/removal, animated texture
+                    // change, etc.
+                    this.markGraphDirty();
+                }
+
                 // We only change the translucency info on full rebuilds, as sorts can keep using the same data
                 this.updateTranslucencyInfo(result.render, result.meshes);
             }
@@ -451,19 +481,24 @@ public abstract class RenderSectionManager {
     }
 
     @MustBeInvokedByOverriders
-    protected void updateSectionInfo(RenderSection render, @Nullable BuiltRenderSectionData info) {
-        render.setInfo(info);
-        long visibilityData = info != null ? info.visibilityData : VisibilityEncoding.NULL;
-        this.renderListManager.updateVisibilityData(render.getChunkX(), render.getChunkY(), render.getChunkZ(), visibilityData);
-        if (this.shadowRenderListManager != null) {
-            this.shadowRenderListManager.updateVisibilityData(render.getChunkX(), render.getChunkY(), render.getChunkZ(), visibilityData);
+    protected boolean updateSectionInfo(RenderSection render, @Nullable BuiltRenderSectionData info) {
+        boolean changed = render.setInfo(info);
+
+        if (changed) {
+            long visibilityData = info != null ? info.visibilityData : VisibilityEncoding.NULL;
+            this.renderListManager.updateVisibilityData(render.getChunkX(), render.getChunkY(), render.getChunkZ(), visibilityData);
+            if (this.shadowRenderListManager != null) {
+                this.shadowRenderListManager.updateVisibilityData(render.getChunkX(), render.getChunkY(), render.getChunkZ(), visibilityData);
+            }
+
+            if (!(info instanceof MinecraftBuiltRenderSectionData<?, ?> data)) {
+                this.sectionsWithGlobalEntities.remove(render);
+            } else if (!data.globalBlockEntities.isEmpty()) {
+                this.sectionsWithGlobalEntities.add(render);
+            }
         }
 
-        if (!(info instanceof MinecraftBuiltRenderSectionData<?, ?> data)) {
-            this.sectionsWithGlobalEntities.remove(render);
-        } else if (!data.globalBlockEntities.isEmpty()) {
-            this.sectionsWithGlobalEntities.add(render);
-        }
+        return changed;
     }
 
     private static List<ChunkBuildOutput> filterChunkBuildResults(ArrayList<ChunkBuildOutput> outputs) {
@@ -648,7 +683,11 @@ public abstract class RenderSectionManager {
             if (pendingUpdate != null) {
                 section.setPendingUpdate(pendingUpdate);
 
-                this.markGraphDirty();
+                if (!this.getCurrentRenderListManager().isNeedsUpdate() && this.sectionsRequestingUpdate.size() < this.builder.getSchedulingBudget()) {
+                    this.sectionsRequestingUpdate.add(section);
+                } else {
+                    this.markGraphDirty();
+                }
             }
         }
     }
@@ -770,14 +809,13 @@ public abstract class RenderSectionManager {
         list.add(String.format("G: %d/%d, I: %d/%d MiB (%d buffers)", MathUtil.toMib(deviceUsed), MathUtil.toMib(deviceAllocated), MathUtil.toMib(indexUsed), MathUtil.toMib(indexAllocated), count));
         list.add(String.format("Transfer Queue: %s", this.regions.getStagingBuffer().toString()));
 
-        var rebuildLists = this.getCurrentRenderListManager().getRebuildLists().byUpdateType();
+        var rebuildLists = this.getCurrentRenderListManager().getRebuildLists();
 
-        list.add(String.format("Chunk Queues: U=%02d (P0=%03d | P1=%03d | P2=%03d)%s",
+        list.add(String.format("Chunk Queues: U=%02d (P0=%03d | P1=%03d | P2=%03d)",
                 this.buildResults.size(),
-                rebuildLists.get(ChunkUpdateType.IMPORTANT_REBUILD).size(),
-                rebuildLists.get(ChunkUpdateType.REBUILD).size(),
-                rebuildLists.get(ChunkUpdateType.INITIAL_BUILD).size(),
-                this.getCurrentRenderListManager().getRebuildLists().hasAdditionalUpdates() ? "(++)" : ""
+                rebuildLists.getUpdateCount(ChunkUpdateType.IMPORTANT_REBUILD),
+                rebuildLists.getUpdateCount(ChunkUpdateType.REBUILD),
+                rebuildLists.getUpdateCount(ChunkUpdateType.INITIAL_BUILD)
         ));
 
         var debugStats = renderListManager.getDebugStatistics();

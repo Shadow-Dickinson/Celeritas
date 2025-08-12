@@ -20,6 +20,7 @@ plugins {
     id("celeritas.platform-conventions")
     id("celeritas.shader-conventions") apply false
     id("embeddium-fabric-module-finder")
+    id("maven-publish")
 }
 
 group = "org.embeddedt"
@@ -44,10 +45,15 @@ tasks.named<Jar>("jar") {
     archiveClassifier.set("deobf")
 }
 
+java {
+    withSourcesJar()
+}
+
 val config: MDGConfig = if (modLoader == ModLoader.NEOFORGE) {
     apply(plugin = "net.neoforged.moddev")
     val neoForge = project.extensions.getByName("neoForge") as NeoForgeExtension
     neoForge.version = versionedProperty("neoforge")
+    neoForge.unitTest.enable()
     MDGConfig(neoForge, "jar")
 } else {
     apply(plugin = "net.neoforged.moddev.legacyforge")
@@ -88,10 +94,25 @@ if (parchmentVersion != null) {
     }
 }
 
-modDevExtension.mods {
-    create("embeddium") {
-        sourceSet(sourceSets.main.get())
-        sourceSet(project(":common").sourceSets.main.get())
+val mainMod = modDevExtension.mods.create("embeddium") {
+    sourceSet(sourceSets.main.get())
+    sourceSet(project(":common").sourceSets.main.get())
+}
+
+if (modLoader == ModLoader.NEOFORGE) {
+    (modDevExtension as NeoForgeExtension).unitTest.testedMod = mainMod
+
+    tasks.named<Test>("test") {
+        useJUnitPlatform()
+    }
+} else {
+    // Disable unit tests
+    sourceSets.named("test") {
+        java.setSrcDirs(emptyList<String>())
+        resources.setSrcDirs(emptyList<String>())
+    }
+    tasks.named("test") {
+        enabled = false
     }
 }
 
@@ -148,11 +169,19 @@ dependencies {
     ModDependencyCollector.obtainDeps(project) { cfg, dep ->
         dependencies.add(cfg, dep)
     }
+
+    testImplementation(platform("org.junit:junit-bom:${rootProject.property("junit_version")}"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 tasks.named<Jar>("jar") {
     manifest {
-        attributes.put("MixinConfigs", modMixinConfigs.joinToString(","))
+        if (modLoader == ModLoader.NEOFORGE) {
+            attributes.put("MixinConfigs", modMixinConfigs.joinToString(","))
+        }
+        attributes.put("Fabric-Loom-Mixin-Remap-Type", "static")
+        attributes.put("Fabric-Mapping-Namespace", "intermediary")
     }
 }
 
@@ -184,4 +213,16 @@ val packageJar = tasks.register("packageJar", Copy::class) {
 
 tasks.named("assemble") {
     dependsOn(packageJar)
+}
+
+publishing {
+    publications {
+        create<MavenPublication>("default") {
+            artifactId = defaultArchiveBaseName
+            artifact(shadowJar.map { it.archiveFile })
+            artifact(tasks.named("sourcesJar")) {
+                classifier = "sources"
+            }
+        }
+    }
 }
