@@ -1,5 +1,6 @@
 package org.embeddedt.embeddium.impl.gui;
 
+/*
 import lombok.Getter;
 import org.taumc.celeritas.api.OptionGUIConstructionEvent;
 import org.taumc.celeritas.api.options.structure.Option;
@@ -7,7 +8,6 @@ import org.taumc.celeritas.api.options.structure.OptionFlag;
 import org.taumc.celeritas.api.options.structure.OptionPage;
 import org.taumc.celeritas.api.options.structure.OptionStorage;
 import org.embeddedt.embeddium.impl.gui.frame.AbstractFrame;
-import org.embeddedt.embeddium.impl.gui.frame.BasicFrame;
 import org.embeddedt.embeddium.impl.gui.frame.tab.Tab;
 import org.embeddedt.embeddium.impl.gui.frame.tab.TabFrame;
 import org.embeddedt.embeddium.impl.gui.framework.*;
@@ -172,3 +172,6 @@ public class CeleritasVideoOptionsController implements Renderable {
                 .addChild(dim -> this.closeButton);
     }
 }
+
+
+ */

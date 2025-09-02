@@ -1,87 +1,41 @@
 package org.taumc.celeritas.impl.gui;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
-import org.taumc.celeritas.api.options.OptionIdentifier;
-import org.taumc.celeritas.api.options.structure.OptionFlag;
-import org.embeddedt.embeddium.impl.gui.CeleritasVideoOptionsController;
-import org.embeddedt.embeddium.impl.gui.frame.tab.Tab;
-import org.embeddedt.embeddium.impl.gui.framework.TextComponent;
-import org.embeddedt.embeddium.impl.gui.options.CommonOptionPages;
-import org.embeddedt.embeddium.impl.render.ShaderModBridge;
+import org.embeddedt.embeddium.impl.gui.options.OptionsScreenComponent;
+import org.embeddedt.embeddium.impl.gui.react.UIHost;
+import org.embeddedt.embeddium.impl.util.Size2i;
 import org.lwjgl.input.Mouse;
-import org.taumc.celeritas.CeleritasVintage;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 public class CeleritasVideoOptionsScreen extends GuiScreen {
     private final GuiScreen prevScreen;
-    private final CeleritasVideoOptionsController controller;
+    private final UIHost controller;
 
     private int lastMouseX, lastMouseY;
 
     public CeleritasVideoOptionsScreen(GuiScreen prevScreen) {
         super();
         this.prevScreen = prevScreen;
-        this.controller = new CeleritasVideoOptionsController(() -> this.mc.displayGuiScreen(this.prevScreen), List.of(
+        this.controller = new UIHost(new OptionsScreenComponent(List.of(
                 SodiumGameOptionPages.general(),
                 SodiumGameOptionPages.quality(),
-                CommonOptionPages.performance(CeleritasVintage.options()),
                 SodiumGameOptionPages.advanced()
-        ), new VintageDrawContext()) {
-            @Override
-            protected void createExtraTabs(Map<String, List<Tab<?>>> tabs) {
-                if(ShaderModBridge.isShaderModPresent()) {
-                    tabs.computeIfAbsent(CeleritasVintage.MODID, $ -> new ArrayList<>()).add(Tab.createBuilder()
-                            .setTitle(TextComponent.translatable("options.iris.shaderPackSelection"))
-                            .setId(OptionIdentifier.create(CeleritasVintage.MODID, "shader_packs"))
-                            .setOnSelectFunction(() -> {
-                                if(ShaderModBridge.openShaderScreen(this) instanceof GuiScreen screen) {
-                                    Minecraft.getMinecraft().displayGuiScreen(screen);
-                                }
-                                return false;
-                            })
-                            .build());
-                }
-            }
-
-            @Override
-            protected void applyFlagSideEffects(Set<OptionFlag> flags) {
-                super.applyFlagSideEffects(flags);
-
-                Minecraft client = Minecraft.getMinecraft();
-
-                if (client.world != null) {
-                    if (flags.contains(OptionFlag.REQUIRES_RENDERER_RELOAD)) {
-                        client.renderGlobal.loadRenderers();
-                    } else if (flags.contains(OptionFlag.REQUIRES_RENDERER_UPDATE)) {
-                        client.renderGlobal.setDisplayListEntitiesDirty();
-                    }
-                }
-
-                if (flags.contains(OptionFlag.REQUIRES_ASSET_RELOAD)) {
-                    client.getTextureMapBlocks().setMipmapLevels(mc.gameSettings.mipmapLevels);
-                    client.refreshResources();
-                }
-            }
-        };
+        )));
         resetDrag();
     }
 
     @Override
     protected void mouseClicked(int mouseX, int mouseY, int mouseButton) {
-        this.controller.getFrame().mouseClicked(VintageInteractionContext.INSTANCE, mouseX, mouseY, mouseButton);
+        this.controller.mouseClicked(VintageInteractionContext.INSTANCE, mouseX, mouseY, mouseButton);
         lastMouseX = mouseX;
         lastMouseY = mouseY;
     }
 
     @Override
     protected void mouseReleased(int mouseX, int mouseY, int mouseButton) {
-        this.controller.getFrame().mouseReleased(VintageInteractionContext.INSTANCE, mouseX, mouseY, mouseButton);
+        this.controller.mouseReleased(VintageInteractionContext.INSTANCE, mouseX, mouseY, mouseButton);
         resetDrag();
     }
 
@@ -98,7 +52,7 @@ public class CeleritasVideoOptionsScreen extends GuiScreen {
             int dx = mouseX - lastMouseX;
             int dy = mouseY - lastMouseY;
 
-            this.controller.getFrame().mouseDragged(VintageInteractionContext.INSTANCE, mouseX, mouseY, clickedMouseButton, dx, dy);
+            this.controller.mouseDragged(VintageInteractionContext.INSTANCE, mouseX, mouseY, clickedMouseButton, dx, dy);
         }
 
         lastMouseX = mouseX;
@@ -113,7 +67,7 @@ public class CeleritasVideoOptionsScreen extends GuiScreen {
             int mouseX = Mouse.getEventX() * this.width / this.mc.displayWidth;
             int mouseY = this.height - Mouse.getEventY() * this.height / this.mc.displayHeight - 1;
             double scrollDelta = dWheel > 0 ? 1 : -1;
-            this.controller.getFrame().mouseScrolled(VintageInteractionContext.INSTANCE, mouseX, mouseY, 0, scrollDelta);
+            this.controller.mouseScrolled(VintageInteractionContext.INSTANCE, mouseX, mouseY, 0, scrollDelta);
         }
     }
 
@@ -125,6 +79,6 @@ public class CeleritasVideoOptionsScreen extends GuiScreen {
 
     @Override
     public void initGui() {
-        this.controller.init(this.width, this.height);
+        this.controller.setWindowSize(new Size2i(this.width, this.height));
     }
 }

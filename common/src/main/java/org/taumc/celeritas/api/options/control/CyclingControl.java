@@ -6,7 +6,6 @@ import org.embeddedt.embeddium.impl.gui.framework.InteractionContext;
 import org.embeddedt.embeddium.impl.gui.framework.TextComponent;
 import org.embeddedt.embeddium.impl.gui.framework.TextFormattingStyle;
 import org.embeddedt.embeddium.impl.gui.options.TextProvider;
-import org.embeddedt.embeddium.impl.util.Dim2i;
 
 public class CyclingControl<T> implements Control<T> {
     private final Option<T> option;
@@ -63,8 +62,8 @@ public class CyclingControl<T> implements Control<T> {
     }
 
     @Override
-    public ControlElement<T> createElement(Dim2i dim) {
-        return new CyclingControlElement<>(this.option, dim, this.allowedValues, this.names);
+    public ControlElement<T> createElement() {
+        return new CyclingControlElement<>(this.option, this.allowedValues, this.names);
     }
 
     @Override
@@ -76,8 +75,8 @@ public class CyclingControl<T> implements Control<T> {
         private final T[] allowedValues;
         private final TextComponent[] names;
 
-        public CyclingControlElement(Option<T> option, Dim2i dim, T[] allowedValues, TextComponent[] names) {
-            super(option, dim);
+        public CyclingControlElement(Option<T> option, T[] allowedValues, TextComponent[] names) {
+            super(option);
 
             this.allowedValues = allowedValues;
             this.names = names;
@@ -104,12 +103,13 @@ public class CyclingControl<T> implements Control<T> {
             }
 
             int strWidth = drawContext.getStringWidth(name);
-            drawContext.drawString(name, this.dim.getLimitX() - strWidth - 6, this.dim.getCenterY() - 4, 0xFFFFFFFF);
+            var dim = this.getDimensions();
+            drawContext.drawString(name, dim.getLimitX() - strWidth - 6, dim.getCenterY() - 4, 0xFFFFFFFF);
         }
 
         @Override
         public boolean mouseClicked(InteractionContext context, double mouseX, double mouseY, int button) {
-            if (this.option.isAvailable() && button == 0 && this.dim.containsCursor(mouseX, mouseY)) {
+            if (this.option.isAvailable() && button == 0 && this.getDimensions().containsCursor(mouseX, mouseY)) {
                 cycleControl(context.isSpecialKeyDown(InteractionContext.SpecialKey.SHIFT));
                 context.playClickSound();
 

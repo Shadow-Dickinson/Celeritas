@@ -1,59 +1,81 @@
 package org.embeddedt.embeddium.impl.gui.frame;
 
-import org.taumc.celeritas.api.options.control.ControlElement;
-import org.embeddedt.embeddium.impl.gui.framework.DrawContext;
-import org.embeddedt.embeddium.impl.gui.framework.Interactable;
-import org.embeddedt.embeddium.impl.gui.framework.InteractableContainer;
-import org.embeddedt.embeddium.impl.gui.framework.Renderable;
-import org.embeddedt.embeddium.impl.gui.widgets.AbstractWidget;
+import lombok.Setter;
+import org.embeddedt.embeddium.impl.gui.framework.*;
+import org.embeddedt.embeddium.impl.gui.layout.LayoutManager;
 import org.embeddedt.embeddium.impl.util.Dim2i;
+import org.embeddedt.embeddium.impl.util.Size2i;
+import org.embeddedt.embeddium.impl.gui.widgets.AbstractWidget;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 
-public abstract class AbstractFrame extends AbstractWidget implements InteractableContainer {
-    protected Dim2i dim;
-    protected final List<AbstractWidget> children = new ArrayList<>();
-    protected final List<Renderable> drawable = new ArrayList<>();
-    protected final List<ControlElement<?>> controlElements = new ArrayList<>();
+public abstract class AbstractFrame extends AbstractWidget implements Layoutable, InteractableContainer {
     protected boolean renderOutline;
+    @Setter
+    protected LayoutManager layout;
 
-    public AbstractFrame(Dim2i dim, boolean renderOutline) {
-        this.dim = dim;
+    private boolean needLayoutUpdate = true;
+
+    public AbstractFrame(boolean renderOutline) {
         this.renderOutline = renderOutline;
     }
 
-    public void buildFrame() {
-        for (AbstractWidget element : this.children) {
-            if (element instanceof AbstractFrame) {
-                this.controlElements.addAll(((AbstractFrame) element).controlElements);
-            }
-            if (element instanceof ControlElement<?>) {
-                this.controlElements.add((ControlElement<?>) element);
-            }
-            if (element instanceof Renderable) {
-                this.drawable.add((Renderable) element);
-            }
+    public <T extends LayoutManager> void setLayout(Supplier<T> layoutSupplier, Consumer<T> config) {
+        var instance = layoutSupplier.get();
+        config.accept(instance);
+        this.setLayout(instance);
+    }
+
+    @Override
+    public Size2i measure(DrawContext drawContext, Size2i available) {
+        if (layout != null) {
+            return layout.measure(this, drawContext, available);
+        } else {
+            return Size2i.ZERO;
         }
+    }
+
+    @Override
+    public void setDimensions(DrawContext drawContext, Dim2i dim) {
+        super.setDimensions(drawContext, dim);
+        if (layout != null) {
+            layout.arrange(this, drawContext, dim);
+        }
+    }
+
+    public void markLayoutDirty() {
+        this.needLayoutUpdate = true;
+    }
+
+    public void runLayout(DrawContext drawContext, Dim2i rootDimensions) {
+        if (!needLayoutUpdate) {
+            return;
+        }
+
+        measure(drawContext, rootDimensions.getSize());
+        setDimensions(drawContext, rootDimensions);
+
+        needLayoutUpdate = false;
     }
 
     @Override
     public void render(DrawContext drawContext, int mouseX, int mouseY, float delta) {
         if (this.renderOutline) {
-            drawContext.drawBorder(this.dim.x(), this.dim.y(), this.dim.getLimitX(), this.dim.getLimitY(), 0xFFAAAAAA);
+            var dim = this.getDimensions();
+            drawContext.drawBorder(dim.x(), dim.y(), dim.getLimitX(), dim.getLimitY(), 0xFFAAAAAA);
         }
-        for (Renderable drawable : this.drawable) {
+        for (Renderable drawable : this.children()) {
             drawable.render(drawContext, mouseX, mouseY, delta);
         }
     }
 
+    public abstract List<? extends AbstractWidget> children();
+
     @Override
     public Stream<? extends Interactable> interactableChildren() {
-        return this.children.stream();
-    }
-
-    public Dim2i getDimensions() {
-        return this.dim;
+        return this.children().stream();
     }
 }

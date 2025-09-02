@@ -1,5 +1,6 @@
 package org.embeddedt.embeddium.impl.gui.frame;
 
+/*
 import org.taumc.celeritas.api.options.structure.Option;
 import org.taumc.celeritas.api.options.structure.OptionGroup;
 import org.taumc.celeritas.api.options.structure.OptionImpact;
@@ -212,3 +213,6 @@ public class OptionPageFrame extends AbstractFrame {
         }
     }
 }
+
+
+ */

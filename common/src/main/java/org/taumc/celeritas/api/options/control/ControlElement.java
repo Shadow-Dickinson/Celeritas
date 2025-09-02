@@ -1,25 +1,27 @@
 package org.taumc.celeritas.api.options.control;
 
+import org.embeddedt.embeddium.impl.util.Size2i;
 import org.taumc.celeritas.api.options.structure.Option;
 import org.embeddedt.embeddium.impl.gui.framework.DrawContext;
 import org.embeddedt.embeddium.impl.gui.framework.TextComponent;
 import org.embeddedt.embeddium.impl.gui.framework.TextFormattingStyle;
 import org.embeddedt.embeddium.impl.gui.widgets.AbstractWidget;
 import org.embeddedt.embeddium.impl.gui.widgets.FlatButtonWidget;
-import org.embeddedt.embeddium.impl.util.Dim2i;
 
 import org.jetbrains.annotations.NotNull;
 
 public class ControlElement<T> extends AbstractWidget implements OptionControlElement<T> {
     protected final Option<T> option;
 
-    protected final Dim2i dim;
-
     private @NotNull FlatButtonWidget.Style style = FlatButtonWidget.Style.defaults();
 
-    public ControlElement(Option<T> option, Dim2i dim) {
+    public ControlElement(Option<T> option) {
         this.option = option;
-        this.dim = dim;
+    }
+
+    @Override
+    public Size2i measure(DrawContext drawContext, Size2i available) {
+        return new Size2i((6 * 2) + drawContext.getStringWidth(this.option.getName()), drawContext.lineHeight() + (4 * 2));
     }
 
     @Override
@@ -28,8 +30,10 @@ public class ControlElement<T> extends AbstractWidget implements OptionControlEl
         TextComponent label;
 
         boolean hovered = this.isMouseOver(mouseX, mouseY);
+        
+        var dim = this.getDimensions();
 
-        if (hovered && drawContext.getStringWidth(name) > (this.dim.width() - this.option.getControl().getMaxWidth())) {
+        if (hovered && drawContext.getStringWidth(name) > (dim.width() - this.option.getControl().getMaxWidth())) {
             name = name.substring(0, Math.min(name.length(), 10)) + "...";
         }
 
@@ -43,20 +47,11 @@ public class ControlElement<T> extends AbstractWidget implements OptionControlEl
             label = TextComponent.literal(name).withStyle(TextFormattingStyle.GRAY, TextFormattingStyle.STRIKETHROUGH);
         }
 
-        drawContext.fill(this.dim.x(), this.dim.y(), this.dim.getLimitX(), this.dim.getLimitY(), hovered ? style.bgHovered : style.bgDefault);
-        drawContext.drawString(label, this.dim.x() + 6, this.dim.getCenterY() - 4, style.textDefault);
+        drawContext.fill(dim.x(), dim.y(), dim.getLimitX(), dim.getLimitY(), hovered ? style.bgHovered : style.bgDefault);
+        drawContext.drawString(label, dim.x() + 6, dim.getCenterY() - 4, style.textDefault);
     }
 
     public Option<T> getOption() {
         return this.option;
-    }
-
-    public Dim2i getDimensions() {
-        return this.dim;
-    }
-
-    @Override
-    public boolean isMouseOver(double x, double y) {
-        return this.dim.containsCursor(x, y);
     }
 }

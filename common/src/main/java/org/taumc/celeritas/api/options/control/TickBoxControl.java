@@ -14,8 +14,8 @@ public class TickBoxControl implements Control<Boolean> {
     }
 
     @Override
-    public ControlElement<Boolean> createElement(Dim2i dim) {
-        return new TickBoxControlElement(this.option, dim);
+    public ControlElement<Boolean> createElement() {
+        return new TickBoxControlElement(this.option);
     }
 
     @Override
@@ -29,22 +29,24 @@ public class TickBoxControl implements Control<Boolean> {
     }
 
     private static class TickBoxControlElement extends ControlElement<Boolean> {
-        private final Dim2i button;
+        public TickBoxControlElement(Option<Boolean> option) {
+            super(option);
+        }
 
-        public TickBoxControlElement(Option<Boolean> option, Dim2i dim) {
-            super(option, dim);
-
-            this.button = new Dim2i(dim.getLimitX() - 16, dim.getCenterY() - 5, 10, 10);
+        private Dim2i getTickboxBounds() {
+            var dim = this.getDimensions();
+            return new Dim2i(dim.getLimitX() - 16, dim.getCenterY() - 5, 10, 10);
         }
 
         @Override
         public void render(DrawContext drawContext, int mouseX, int mouseY, float delta) {
             super.render(drawContext, mouseX, mouseY, delta);
 
-            final int x = this.button.x();
-            final int y = this.button.y();
-            final int w = x + this.button.width();
-            final int h = y + this.button.height();
+            var button = this.getTickboxBounds();
+            final int x = button.x();
+            final int y = button.y();
+            final int w = x + button.width();
+            final int h = y + button.height();
 
             final boolean enabled = this.option.isAvailable();
             final boolean ticked = this.option.getValue();
@@ -66,7 +68,7 @@ public class TickBoxControl implements Control<Boolean> {
 
         @Override
         public boolean mouseClicked(InteractionContext context, double mouseX, double mouseY, int button) {
-            if (this.option.isAvailable() && button == 0 && this.dim.containsCursor(mouseX, mouseY)) {
+            if (this.option.isAvailable() && button == 0 && this.getTickboxBounds().containsCursor(mouseX, mouseY)) {
                 toggleControl();
                 context.playClickSound();
 

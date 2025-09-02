@@ -5,12 +5,12 @@ import org.embeddedt.embeddium.impl.gui.framework.InteractionContext;
 import org.embeddedt.embeddium.impl.gui.framework.TextComponent;
 import org.embeddedt.embeddium.impl.util.Dim2i;
 import org.embeddedt.embeddium.impl.gui.theme.DefaultColors;
+import org.embeddedt.embeddium.impl.util.Size2i;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
 public class FlatButtonWidget extends AbstractWidget {
-    protected final Dim2i dim;
     private final Runnable action;
 
     private @NotNull Style style = Style.defaults();
@@ -22,8 +22,7 @@ public class FlatButtonWidget extends AbstractWidget {
 
     private TextComponent label;
 
-    public FlatButtonWidget(Dim2i dim, TextComponent label, Runnable action) {
-        this.dim = dim;
+    public FlatButtonWidget(TextComponent label, Runnable action) {
         this.label = label;
         this.action = action;
     }
@@ -33,7 +32,7 @@ public class FlatButtonWidget extends AbstractWidget {
     }
 
     protected boolean isHovered(int mouseX, int mouseY) {
-        return this.dim.containsCursor(mouseX, mouseY);
+        return this.getDimensions().containsCursor(mouseX, mouseY);
     }
 
     @Override
@@ -49,18 +48,25 @@ public class FlatButtonWidget extends AbstractWidget {
 
         int strWidth = drawContext.getStringWidth(this.label);
 
-        drawContext.fill(this.dim.x(), this.dim.y(), this.dim.getLimitX(), this.dim.getLimitY(), backgroundColor);
+        var dim = this.getDimensions();
+        
+        drawContext.fill(dim.x(), dim.y(), dim.getLimitX(), dim.getLimitY(), backgroundColor);
         int textX;
         if (this.leftAligned) {
-            textX = this.dim.x() + this.getLeftAlignedTextOffset(drawContext);
+            textX = dim.x() + this.getLeftAlignedTextOffset(drawContext);
         } else {
-            textX = this.dim.getCenterX() - (strWidth / 2);
+            textX = dim.getCenterX() - (strWidth / 2);
         }
-        drawContext.drawString(this.label, textX, this.dim.getCenterY() - 4, textColor);
+        drawContext.drawString(this.label, textX, dim.getCenterY() - 4, textColor);
 
         if (this.enabled && this.selected) {
-            drawContext.fill(this.dim.x(), this.leftAligned ? this.dim.y() : (this.dim.getLimitY() - 1), this.leftAligned ? (this.dim.x() + 1) : this.dim.getLimitX(), this.dim.getLimitY(), DefaultColors.ELEMENT_ACTIVATED);
+            drawContext.fill(dim.x(), this.leftAligned ? dim.y() : (dim.getLimitY() - 1), this.leftAligned ? (dim.x() + 1) : dim.getLimitX(), dim.getLimitY(), DefaultColors.ELEMENT_ACTIVATED);
         }
+    }
+
+    @Override
+    public Size2i measure(DrawContext drawContext, Size2i available) {
+        return new Size2i(drawContext.getStringWidth(this.label), drawContext.lineHeight() + (4 * 2));
     }
 
     public void setStyle(@NotNull Style style) {
@@ -83,7 +89,7 @@ public class FlatButtonWidget extends AbstractWidget {
             return false;
         }
 
-        if (button == 0 && this.dim.containsCursor(mouseX, mouseY)) {
+        if (button == 0 && this.getDimensions().containsCursor(mouseX, mouseY)) {
             doAction(context);
 
             return true;
@@ -115,7 +121,7 @@ public class FlatButtonWidget extends AbstractWidget {
 
     @Override
     public boolean isMouseOver(double mouseX, double mouseY) {
-        return this.dim.containsCursor(mouseX, mouseY);
+        return this.getDimensions().containsCursor(mouseX, mouseY);
     }
 
     public static class Style {

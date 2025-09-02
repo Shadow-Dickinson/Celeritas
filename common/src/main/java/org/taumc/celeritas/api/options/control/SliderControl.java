@@ -32,8 +32,8 @@ public class SliderControl implements Control<Integer> {
     }
 
     @Override
-    public ControlElement<Integer> createElement(Dim2i dim) {
-        return new Button(this.option, dim, this.min, this.max, this.interval, this.mode);
+    public ControlElement<Integer> createElement() {
+        return new Button(this.option, this.min, this.max, this.interval, this.mode);
     }
 
     @Override
@@ -49,7 +49,6 @@ public class SliderControl implements Control<Integer> {
     private static class Button extends ControlElement<Integer> {
         private static final int THUMB_WIDTH = 2, TRACK_HEIGHT = 1;
 
-        private final Dim2i sliderBounds;
         private final ControlValueFormatter formatter;
 
         private final int min;
@@ -61,8 +60,8 @@ public class SliderControl implements Control<Integer> {
 
         private boolean sliderHeld;
 
-        public Button(Option<Integer> option, Dim2i dim, int min, int max, int interval, ControlValueFormatter formatter) {
-            super(option, dim);
+        public Button(Option<Integer> option, int min, int max, int interval, ControlValueFormatter formatter) {
+            super(option);
 
             this.min = min;
             this.max = max;
@@ -71,8 +70,12 @@ public class SliderControl implements Control<Integer> {
             this.thumbPosition = this.getThumbPositionForValue(option.getValue());
             this.formatter = formatter;
 
-            this.sliderBounds = new Dim2i(dim.getLimitX() - 96, dim.getCenterY() - 5, 90, 10);
             this.sliderHeld = false;
+        }
+
+        private Dim2i getSliderBounds() {
+            var dim = this.getDimensions();
+            return new Dim2i(dim.getLimitX() - 96, dim.getCenterY() - 5, 90, 10);
         }
 
         @Override
@@ -87,10 +90,11 @@ public class SliderControl implements Control<Integer> {
         }
 
         private void renderStandaloneValue(DrawContext drawContext) {
-            int sliderX = this.sliderBounds.x();
-            int sliderY = this.sliderBounds.y();
-            int sliderWidth = this.sliderBounds.width();
-            int sliderHeight = this.sliderBounds.height();
+            var sliderBounds = getSliderBounds();
+            int sliderX = sliderBounds.x();
+            int sliderY = sliderBounds.y();
+            int sliderWidth = sliderBounds.width();
+            int sliderHeight = sliderBounds.height();
 
             var label = this.formatter.format(this.option.getValue());
             int labelWidth = drawContext.getStringWidth(label);
@@ -99,10 +103,12 @@ public class SliderControl implements Control<Integer> {
         }
 
         private void renderSlider(DrawContext drawContext) {
-            int sliderX = this.sliderBounds.x();
-            int sliderY = this.sliderBounds.y();
-            int sliderWidth = this.sliderBounds.width();
-            int sliderHeight = this.sliderBounds.height();
+            var sliderBounds = getSliderBounds();
+
+            int sliderX = sliderBounds.x();
+            int sliderY = sliderBounds.y();
+            int sliderWidth = sliderBounds.width();
+            int sliderHeight = sliderBounds.height();
 
             this.thumbPosition = this.getThumbPositionForValue(this.option.getValue());
 
@@ -137,8 +143,8 @@ public class SliderControl implements Control<Integer> {
         public boolean mouseClicked(InteractionContext context, double mouseX, double mouseY, int button) {
             this.sliderHeld = false;
 
-            if (this.option.isAvailable() && button == 0 && this.dim.containsCursor(mouseX, mouseY)) {
-                if (this.sliderBounds.containsCursor((int) mouseX, (int) mouseY)) {
+            if (this.option.isAvailable() && button == 0 && this.getDimensions().containsCursor(mouseX, mouseY)) {
+                if (this.getSliderBounds().containsCursor((int) mouseX, (int) mouseY)) {
                     this.setValueFromMouse(mouseX);
                     this.sliderHeld = true;
                 }
@@ -150,7 +156,8 @@ public class SliderControl implements Control<Integer> {
         }
 
         private void setValueFromMouse(double d) {
-            this.setValue((d - (double) this.sliderBounds.x()) / (double) this.sliderBounds.width());
+            var sliderBounds = this.getSliderBounds();
+            this.setValue((d - (double) sliderBounds.x()) / (double) sliderBounds.width());
         }
 
         public void setValue(double d) {
@@ -165,7 +172,7 @@ public class SliderControl implements Control<Integer> {
 
         @Override
         public boolean mouseDragged(InteractionContext context, double mouseX, double mouseY, int button, double deltaX, double deltaY) {
-            if (this.option.isAvailable() && button == 0 && this.sliderBounds.containsCursor(mouseX, mouseY)) {
+            if (this.option.isAvailable() && button == 0 && this.getSliderBounds().containsCursor(mouseX, mouseY)) {
                 if (this.sliderHeld) {
                     this.setValueFromMouse(mouseX);
                 }

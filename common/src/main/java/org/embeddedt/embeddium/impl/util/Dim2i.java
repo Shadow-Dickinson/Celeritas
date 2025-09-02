@@ -13,6 +13,10 @@ public record Dim2i(int x, int y, int width, int height) implements Point2i {
         return x >= this.x && x < this.getLimitX() && y >= this.y && y < this.getLimitY();
     }
 
+    public int getPosition(Axis2D axis) {
+        return axis == Axis2D.X ? x : y;
+    }
+
     public int getCenterX() {
         return this.x + (this.width / 2);
     }
@@ -29,12 +33,36 @@ public record Dim2i(int x, int y, int width, int height) implements Point2i {
         return new Dim2i(x, y, newWidth, height);
     }
 
+    public Dim2i withSize(Axis2D axis, int i) {
+        if (axis == Axis2D.X) {
+            return withWidth(i);
+        } else {
+            return withHeight(i);
+        }
+    }
+
+    public Dim2i withSize(Size2i size) {
+        return new Dim2i(x, y, size.width(), size.height());
+    }
+
     public Dim2i withX(int newX) {
         return new Dim2i(newX, y, width, height);
     }
 
     public Dim2i withY(int newY) {
         return new Dim2i(x, newY, width, height);
+    }
+
+    public Dim2i withPosition(Axis2D axis, int i) {
+        if (axis == Axis2D.X) {
+            return withX(i);
+        } else {
+            return withY(i);
+        }
+    }
+
+    public Size2i getSize() {
+        return new Size2i(width, height);
     }
 
     public boolean canFitDimension(Dim2i anotherDim) {

@@ -14,7 +14,7 @@ public class TabHeaderWidget extends FlatButtonWidget {
     private final String modId;
 
     public TabHeaderWidget(Dim2i dim, String modId) {
-        super(dim, TextComponent.literal(""), () -> {});
+        super(TextComponent.literal(""), () -> {});
         this.modId = modId;
     }
 
@@ -34,7 +34,7 @@ public class TabHeaderWidget extends FlatButtonWidget {
         super.render(drawContext, mouseX, mouseY, delta);
         String icon = Objects.requireNonNullElse(drawContext.getModLogoPath(modId), FALLBACK_TEXTURE);
         int fontHeight = drawContext.lineHeight();
-        int imgY = this.dim.getCenterY() - (fontHeight / 2);
-        drawContext.blitWholeImage(icon, this.dim.x() + 5, imgY, fontHeight, fontHeight);
+        int imgY = this.getDimensions().getCenterY() - (fontHeight / 2);
+        drawContext.blitWholeImage(icon, this.getDimensions().x() + 5, imgY, fontHeight, fontHeight);
     }
 }
