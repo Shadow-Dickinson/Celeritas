@@ -20,7 +20,7 @@ public class ComponentInstance {
         hookIndex = 0;
     }
 
-    public <T> RenderContext.State<T> useState(RenderContext ctx, java.util.function.Supplier<T> initializer) {
+    public <T> RenderContext.State<T> useState(java.util.function.Supplier<T> initializer) {
         int index = hookIndex++;
         while (hookValues.size() <= index) hookValues.add(null);
         if (hookValues.get(index) == null) {

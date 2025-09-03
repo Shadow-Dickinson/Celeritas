@@ -2,11 +2,11 @@ package org.embeddedt.embeddium.impl.gui.react;
 
 import org.embeddedt.embeddium.impl.gui.widgets.AbstractWidget;
 
-import java.util.Objects;
+import java.util.*;
 
 public class RenderContext {
     private ComponentInstance currentComponent;
-    private Reconciler reconciler;
+    private final Reconciler reconciler;
 
     public RenderContext(Reconciler reconciler) {
         this.reconciler = reconciler;
@@ -25,11 +25,40 @@ public class RenderContext {
         if (initializer == null) {
             initializer = () -> null;
         }
-        return currentComponent.useState(this, initializer);
+        return currentComponent.useState(initializer);
     }
 
     public <T> State<T> useState(T initialValue) {
         return useState(() -> initialValue);
+    }
+
+    private static class MemoizedValue<R> {
+        private R currentValue;
+        private final Object[] deps;
+
+        public MemoizedValue(R value, Object[] deps) {
+            this.currentValue = value;
+            this.deps = deps.clone();
+        }
+    }
+
+    public <T> T useMemo(T value, Object... deps) {
+        var memoizedState = useState(() -> new MemoizedValue<>(value, deps));
+        var curFn = memoizedState.get();
+        if (curFn.deps.length != deps.length) {
+            throw new IllegalArgumentException("Length of dependency array has changed (was %s, is now %s)".formatted(curFn.deps.length, deps.length));
+        }
+        // If the new value is the same reference, the logic below won't actually change anything and is redundant.
+        if (curFn.currentValue == value) {
+            return value;
+        }
+        for (int i = 0; i < deps.length; i++) {
+            if (!Objects.equals(deps[i], curFn.deps[i])) {
+                curFn.currentValue = value;
+                curFn.deps[i] = deps[i];
+            }
+        }
+        return curFn.currentValue;
     }
 
     public static class State<T> {
