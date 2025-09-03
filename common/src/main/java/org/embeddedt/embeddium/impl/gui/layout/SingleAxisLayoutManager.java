@@ -8,6 +8,7 @@ import org.embeddedt.embeddium.impl.util.Axis2D;
 import org.embeddedt.embeddium.impl.util.Dim2i;
 import org.embeddedt.embeddium.impl.util.Size2i;
 
+import java.util.List;
 import java.util.Map;
 
 public class SingleAxisLayoutManager implements LayoutManager {
@@ -15,6 +16,8 @@ public class SingleAxisLayoutManager implements LayoutManager {
     private int spacing = 0;
     @Setter
     private Axis2D axis = Axis2D.X;
+    @Setter
+    private boolean alignToStart = true;
 
     public SingleAxisLayoutManager() {
     }
@@ -51,10 +54,14 @@ public class SingleAxisLayoutManager implements LayoutManager {
         var size = dimensions.getSize();
         var secondAxis = axis.getPerpendicularAxis();
         var secondAxisLen = size.getSize(secondAxis);
-        for (AbstractWidget child : container.children()) {
-            Size2i childPref = child.measure(drawContext, size);
-            int desiredLength = childPref.getSize(axis);
-            child.setDimensions(drawContext, dimensions.withPosition(axis, currentLayoutAxis).withSize(axis, desiredLength).withSize(secondAxis, secondAxisLen));
+        var children = container.children();
+        var childPrefs = children.stream().map(child -> child.measure(drawContext, size)).toList();
+        if (!alignToStart) {
+            currentLayoutAxis = currentLayoutAxis + dimensions.getSize().getSize(axis) - childPrefs.stream().mapToInt(c -> c.getSize(axis)).sum();
+        }
+        for (int i = 0; i < children.size(); i++) {
+            int desiredLength = childPrefs.get(i).getSize(axis);
+            children.get(i).setDimensions(drawContext, dimensions.withPosition(axis, currentLayoutAxis).withSize(axis, desiredLength).withSize(secondAxis, secondAxisLen));
             currentLayoutAxis += desiredLength + spacing;
         }
     }
