@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ComponentInstance {
-    final FunctionalComponent component;
+    FunctionalComponent component;
     final List<Object> hookValues = new ArrayList<>();
     int hookIndex = 0;
     boolean dirty = true;

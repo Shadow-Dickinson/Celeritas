@@ -1,6 +1,7 @@
 package org.embeddedt.embeddium.impl.gui.options;
 
 import org.embeddedt.embeddium.impl.gui.frame.BasicFrame;
+import org.embeddedt.embeddium.impl.gui.layout.FillLayoutManager;
 import org.embeddedt.embeddium.impl.gui.layout.SingleAxisLayoutManager;
 import org.embeddedt.embeddium.impl.gui.layout.flex.FlexLayoutManager;
 import org.embeddedt.embeddium.impl.gui.react.FunctionalComponent;
@@ -14,7 +15,7 @@ import java.util.List;
 
 public record OptionsScreenComponent(List<OptionPage> optionPages) implements FunctionalComponent {
     @Override
-    public Reconcilable render(RenderContext ctx, String key) {
+    public Reconcilable render(RenderContext ctx) {
         var currentlySelectedPage = ctx.<OptionPage>useState(null);
 
         var root = new BasicFrame(false);
@@ -28,26 +29,12 @@ public record OptionsScreenComponent(List<OptionPage> optionPages) implements Fu
         sidebarLayout.setSpacing(0);
         sidebar.setLayout(sidebarLayout);
         var optionPageContainer = new BasicFrame(false);
-        optionPageContainer.setLayout(SingleAxisLayoutManager::new, l -> {
-            l.setAxis(Axis2D.Y);
-            l.setSpacing(4);
-        });
+        optionPageContainer.setLayout(FillLayoutManager.INSTANCE);
         for (var page : optionPages) {
             sidebar.children().add(new FlatButtonWidget(page.getName(), () -> currentlySelectedPage.set(page)));
         }
         if (currentlySelectedPage.get() != null) {
-            var page = currentlySelectedPage.get();
-            for (var group : page.getGroups()) {
-                var groupFrame = new BasicFrame(false);
-                groupFrame.setLayout(SingleAxisLayoutManager::new, l -> {
-                    l.setAxis(Axis2D.Y);
-                    l.setSpacing(0);
-                });
-                for (var option : group.getOptions()) {
-                    groupFrame.children().add(option.getControl().createElement());
-                }
-                optionPageContainer.children().add(groupFrame);
-            }
+            optionPageContainer.children().add(ctx.render(new OptionPageComponent(currentlySelectedPage.get()), "page"));
         }
         sidebar.getFlex().setFlexGrow(1);
         optionPageContainer.getFlex().setFlexGrow(6);

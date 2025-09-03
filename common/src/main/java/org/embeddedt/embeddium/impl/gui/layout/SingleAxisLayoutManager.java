@@ -12,15 +12,21 @@ import java.util.Map;
 
 public class SingleAxisLayoutManager implements LayoutManager {
     @Setter
-    private int spacing;
+    private int spacing = 0;
     @Setter
-    private Axis2D axis;
+    private Axis2D axis = Axis2D.X;
 
     public SingleAxisLayoutManager() {
     }
 
     @Override
     public Size2i measure(AbstractFrame container, DrawContext drawContext, Size2i availableSize) {
+        if (container.children().isEmpty()) {
+            return Size2i.ZERO;
+        } else if (container.children().size() == 1) {
+            return container.children().get(0).measure(drawContext, availableSize);
+        }
+
         int preferredLayoutAxisSize = 0;
         int preferredSecondAxisSize = 0;
 
