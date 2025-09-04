@@ -22,7 +22,9 @@ public class CeleritasVideoOptionsScreen extends GuiScreen {
                 SodiumGameOptionPages.general(),
                 SodiumGameOptionPages.quality(),
                 SodiumGameOptionPages.advanced()
-        )));
+        ), flags -> {
+
+        }));
         resetDrag();
     }
 

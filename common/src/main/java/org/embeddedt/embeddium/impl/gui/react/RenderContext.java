@@ -3,6 +3,7 @@ package org.embeddedt.embeddium.impl.gui.react;
 import org.embeddedt.embeddium.impl.gui.widgets.AbstractWidget;
 
 import java.util.*;
+import java.util.function.Supplier;
 
 public class RenderContext {
     private ComponentInstance currentComponent;
@@ -32,6 +33,11 @@ public class RenderContext {
         return useState(() -> initialValue);
     }
 
+    public Runnable useTriggerRender() {
+        var instance = currentComponent;
+        return () -> reconciler.markComponentDirty(instance);
+    }
+
     private static class MemoizedValue<R> {
         private R currentValue;
         private final Object[] deps;
@@ -42,23 +48,40 @@ public class RenderContext {
         }
     }
 
-    public <T> T useMemo(T value, Object... deps) {
-        var memoizedState = useState(() -> new MemoizedValue<>(value, deps));
+    public <T> T useMemo(Supplier<T> value, Object... deps) {
+        var memoizedState = useState(() -> new MemoizedValue<>(value.get(), deps));
         var curFn = memoizedState.get();
         if (curFn.deps.length != deps.length) {
             throw new IllegalArgumentException("Length of dependency array has changed (was %s, is now %s)".formatted(curFn.deps.length, deps.length));
         }
-        // If the new value is the same reference, the logic below won't actually change anything and is redundant.
-        if (curFn.currentValue == value) {
-            return value;
-        }
+        boolean needCompute = false;
         for (int i = 0; i < deps.length; i++) {
             if (!Objects.equals(deps[i], curFn.deps[i])) {
-                curFn.currentValue = value;
+                needCompute = true;
                 curFn.deps[i] = deps[i];
             }
         }
+        if (needCompute) {
+            curFn.currentValue = value.get();
+        }
         return curFn.currentValue;
+    }
+
+    public <T> T useContext(Context<T> context) {
+        if (currentComponent == null) {
+            throw new IllegalStateException("useContext can only be called during component rendering");
+        }
+
+        // Register this component as dependent on this context
+        currentComponent.addContextDependency(context);
+
+        // Get the current value from the reconciler's context stack
+        return reconciler.getContextValue(context);
+    }
+
+    // Internal method called by Context.Provider
+    <T> Reconcilable withContextValue(Context<T> context, T value, Supplier<Reconcilable> renderChild) {
+        return reconciler.withContextValue(context, value, renderChild);
     }
 
     public static class State<T> {
