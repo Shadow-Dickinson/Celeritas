@@ -1,0 +1,84 @@
+#version 120
+#import <sodium:include/legacy.glsl>
+
+#import <sodium:include/fog.glsl>
+
+varying vec4 v_Color;
+varying vec2 v_TexCoord;
+
+varying float v_ChunkAgeMs;
+
+varying float v_MaterialMipBias;
+#ifdef USE_FRAGMENT_DISCARD
+varying float v_MaterialAlphaCutoff;
+#endif
+
+#if defined(USE_FOG_POSTMODERN)
+varying float v_SphericalFragDistance;
+varying float v_CylindricalFragDistance;
+#elif defined(USE_FOG)
+varying float v_FragDistance;
+#endif
+
+uniform sampler2D u_BlockTex; // The block texture
+
+uniform vec4 u_FogColor; // The color of the shader fog
+
+#ifdef USE_FOG_SMOOTH
+uniform float u_FogStart; // The starting position of the shader fog
+uniform float u_FogEnd; // The ending position of the shader fog
+#endif
+
+#ifdef USE_FOG_POSTMODERN
+uniform float u_RenderDistFogStart;
+uniform float u_RenderDistFogEnd;
+uniform float u_EnvFogStart;
+uniform float u_EnvFogEnd;
+#endif
+
+#ifdef USE_FOG_EXP2
+uniform float u_FogDensity; // The density of the shader fog
+#endif
+
+void main() {
+    vec4 diffuseColor = texture2D(u_BlockTex, v_TexCoord, v_MaterialMipBias);
+
+#ifdef USE_FRAGMENT_DISCARD
+    if (diffuseColor.a < v_MaterialAlphaCutoff) {
+        discard;
+    }
+#endif
+
+    vec4 m_color = v_Color;
+
+#ifdef USE_VANILLA_COLOR_FORMAT
+    // Apply per-vertex color. AO shade is applied ahead of time on the CPU.
+    diffuseColor *= m_color;
+#else
+    // Apply per-vertex color
+    diffuseColor.rgb *= m_color.rgb;
+
+    // Apply ambient occlusion "shade"
+    diffuseColor.rgb *= m_color.a;
+#endif
+
+#ifdef USE_FOG
+#if defined(CHUNK_FADE_IN_DURATION_MS) && CHUNK_FADE_IN_DURATION_MS > 0
+    // Make chunk fade in over a short duration
+    diffuseColor = vec4(mix(u_FogColor.rgb, diffuseColor.rgb, (clamp(v_ChunkAgeMs, 0, CHUNK_FADE_IN_DURATION_MS) / CHUNK_FADE_IN_DURATION_MS)), diffuseColor.a);
+#endif
+
+#ifdef USE_FOG_POSTMODERN
+    float fogValue = max(_linearFogValue(v_CylindricalFragDistance, u_RenderDistFogStart, u_RenderDistFogEnd),
+                         _linearFogValue(v_SphericalFragDistance, u_EnvFogStart, u_EnvFogEnd));
+
+    gl_FragColor = vec4(mix(diffuseColor.rgb, u_FogColor.rgb, fogValue * u_FogColor.a), diffuseColor.a);
+#elif defined(USE_FOG_EXP2)
+    gl_FragColor = _exp2Fog(diffuseColor, v_FragDistance, u_FogColor, u_FogDensity);
+#elif defined(USE_FOG_SMOOTH)
+    gl_FragColor = _linearFog(diffuseColor, v_FragDistance, u_FogColor, u_FogStart, u_FogEnd);
+#endif
+#else
+    gl_FragColor = diffuseColor;
+#endif
+}

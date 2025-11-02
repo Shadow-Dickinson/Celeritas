@@ -3,6 +3,7 @@ package org.taumc.celeritas.impl.render.terrain.compile.task;
 import it.unimi.dsi.fastutil.objects.Reference2ReferenceMap;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.world.WorldRegion;
 import net.minecraft.world.chunk.WorldChunk;

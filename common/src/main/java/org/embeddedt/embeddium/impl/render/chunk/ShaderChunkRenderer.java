@@ -12,6 +12,9 @@ import org.embeddedt.embeddium.impl.render.chunk.terrain.TerrainRenderPass;
 import org.embeddedt.embeddium.impl.render.chunk.vertex.format.ChunkVertexType;
 import org.embeddedt.embeddium.impl.render.shader.ShaderLoader;
 import org.jetbrains.annotations.Nullable;
+import org.lwjgl.opengl.GL;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL20;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,6 +23,26 @@ import java.util.Objects;
 
 public abstract class ShaderChunkRenderer implements ChunkRenderer {
     private static final Logger LOGGER = LogManager.getLogger(ShaderChunkRenderer.class);
+
+    private static final boolean USE_LEGACY_SHADERS;
+
+    static {
+        boolean useLegacyShaders;
+        String glslVersion = GL11.glGetString(GL20.GL_SHADING_LANGUAGE_VERSION);
+        try {
+            glslVersion = glslVersion.replace(".", "");
+            int versionNumber = Integer.parseInt(glslVersion);
+            useLegacyShaders = versionNumber < 130;
+            if (useLegacyShaders && !GL.getCapabilities().GL_EXT_gpu_shader4) {
+                throw new IllegalStateException("GLSL version " + glslVersion + " is too old and EXT_gpu_shader4 is not supported");
+            }
+        } catch (NumberFormatException e) {
+            LOGGER.error("Failed to parse GLSL version {}", glslVersion, e);
+            useLegacyShaders = false;
+        }
+
+        USE_LEGACY_SHADERS = useLegacyShaders;
+    }
 
     private final Map<ChunkShaderOptions, @Nullable GlProgram<ChunkShaderInterface>> programs = new Object2ObjectOpenHashMap<>();
 
@@ -39,7 +62,9 @@ public abstract class ShaderChunkRenderer implements ChunkRenderer {
 
         if (program == null && !this.programs.containsKey(options)) {
             try {
-                program = this.createShader("blocks/block_layer_opaque", options);
+                String path = "blocks/block_layer_opaque";
+                if (USE_LEGACY_SHADERS) path += "_legacy";
+                program = this.createShader(path, options);
             } catch(Exception e) {
                 LOGGER.error("There was an error creating a chunk program. Terrain will not render until this is fixed.", e);
             }
@@ -67,7 +92,9 @@ public abstract class ShaderChunkRenderer implements ChunkRenderer {
             for (var attr : options.pass().vertexType().getVertexFormat().getAttributes()) {
                 builder.bindAttribute(attr.getName(), i++);
             }
-            builder.bindFragmentData("fragColor", ChunkShaderBindingPoints.FRAG_COLOR);
+            if (!USE_LEGACY_SHADERS) {
+                builder.bindFragmentData("fragColor", ChunkShaderBindingPoints.FRAG_COLOR);
+            }
             return builder.link((shader) -> new DefaultChunkShaderInterface(shader, options));
         } finally {
             loadedShaders.forEach(GlShader::delete);

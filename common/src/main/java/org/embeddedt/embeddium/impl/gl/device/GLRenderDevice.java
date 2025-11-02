@@ -108,10 +108,27 @@ public class GLRenderDevice implements RenderDevice {
 
         @Override
         public void copyBufferSubData(GlBuffer src, GlBuffer dst, long readOffset, long writeOffset, long bytes) {
-            this.bindBuffer(GlBufferTarget.COPY_READ_BUFFER, src);
-            this.bindBuffer(GlBufferTarget.COPY_WRITE_BUFFER, dst);
+            if (GL.getCapabilities().OpenGL31 || GL.getCapabilities().GL_ARB_copy_buffer) {
+                this.bindBuffer(GlBufferTarget.COPY_READ_BUFFER, src);
+                this.bindBuffer(GlBufferTarget.COPY_WRITE_BUFFER, dst);
+                GL31C.glCopyBufferSubData(GL31C.GL_COPY_READ_BUFFER, GL31C.GL_COPY_WRITE_BUFFER, readOffset, writeOffset, bytes);
+                return;
+            }
 
-            GL31C.glCopyBufferSubData(GL31C.GL_COPY_READ_BUFFER, GL31C.GL_COPY_WRITE_BUFFER, readOffset, writeOffset, bytes);
+            this.bindBuffer(GlBufferTarget.ARRAY_BUFFER, src);
+            ByteBuffer srcData = GL15C.glMapBuffer(GL15C.GL_ARRAY_BUFFER, GL15C.GL_READ_ONLY, bytes, null);
+            srcData.position((int) readOffset);
+
+            GL15C.glUnmapBuffer(GL15C.GL_ARRAY_BUFFER);
+
+            this.bindBuffer(GlBufferTarget.ARRAY_BUFFER, dst);
+            ByteBuffer dstData = GL15C.glMapBuffer(GL15C.GL_ARRAY_BUFFER, GL15C.GL_WRITE_ONLY, null);
+            dstData.position((int) writeOffset);
+
+            ByteBuffer srcSlice = srcData.slice(0, (int) bytes);
+            dstData.put(srcSlice);
+
+            GL15C.glUnmapBuffer(GL15C.GL_ARRAY_BUFFER);
         }
 
         @Override
@@ -201,7 +218,28 @@ public class GLRenderDevice implements RenderDevice {
 
             this.bindBuffer(GlBufferTarget.ARRAY_BUFFER, buffer);
 
-            ByteBuffer buf = GL32C.glMapBufferRange(GlBufferTarget.ARRAY_BUFFER.getTargetParameter(), offset, length, flags.getBitField());
+            ByteBuffer buf;
+            if (GL.getCapabilities().OpenGL30 || GL.getCapabilities().GL_ARB_map_buffer_range) {
+                buf = GL32C.glMapBufferRange(
+                        GlBufferTarget.ARRAY_BUFFER.getTargetParameter(),
+                        offset, length, flags.getBitField()
+                );
+            } else {
+                int access;
+                if (flags.contains(GlBufferMapFlags.WRITE) && flags.contains(GlBufferMapFlags.READ)) {
+                    access = GL15C.GL_READ_WRITE;
+                } else if (flags.contains(GlBufferMapFlags.WRITE)) {
+                    access = GL15C.GL_WRITE_ONLY;
+                } else {
+                    access = GL15C.GL_READ_ONLY;
+                }
+
+                buf = GL15C.glMapBuffer(GlBufferTarget.ARRAY_BUFFER.getTargetParameter(), access, null);
+
+				buf = buf.position(Math.toIntExact(offset))
+                        .limit(Math.toIntExact(offset) + Math.toIntExact(length))
+                        .slice();
+            }
 
             if (buf == null) {
                 throw new RuntimeException("Failed to map buffer");
