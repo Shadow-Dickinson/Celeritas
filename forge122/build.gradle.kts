@@ -79,11 +79,10 @@ repositories {
             includeGroup("com.gtnewhorizons")
         }
     }
-    maven("https://maven.gtceu.com")
     mavenLocal()
 }
 
-val lwjgl3ifyVersion = "1.0.1"
+val lwjgl3ifyVersion = "1.0.1-38-g6410323"
 
 val forgePatchDeps by configurations.creating {
     isCanBeResolved = true
@@ -129,14 +128,6 @@ dependencies {
 
 tasks.named("reobfJar").configure {
     enabled = false
-}
-
-configurations.all {
-    resolutionStrategy.eachDependency {
-        if (requested.group == "net.java.dev.jna" && requested.name == "jna") {
-            useVersion("5.15.0")
-        }
-    }
 }
 
 tasks.register<ReobfuscateCodeAndMixinsTask>("celeritasRemapJar") {
