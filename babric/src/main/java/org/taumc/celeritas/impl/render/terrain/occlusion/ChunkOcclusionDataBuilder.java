@@ -44,7 +44,7 @@ public class ChunkOcclusionDataBuilder {
     }
 
     public void markClosed(int x, int y, int z) {
-        this.closed.set(pack(x, y, z), true);
+        this.closed.set(pack(x & 15, y & 15, z & 15), true);
         --this.openCount;
     }
 
