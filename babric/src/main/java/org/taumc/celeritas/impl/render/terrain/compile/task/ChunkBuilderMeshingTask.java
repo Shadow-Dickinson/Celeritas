@@ -3,7 +3,6 @@ package org.taumc.celeritas.impl.render.terrain.compile.task;
 import it.unimi.dsi.fastutil.objects.Reference2ReferenceMap;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.world.WorldRegion;
 import net.minecraft.world.chunk.WorldChunk;
@@ -78,7 +77,7 @@ public class ChunkBuilderMeshingTask extends ChunkBuilderTask<ChunkBuildOutput> 
         //?} else {
         /*var blockPos = new net.minecraft.util.math.BlockPos.Mutable(minX, minY, minZ);
         var region = new WorldRegion(world, new net.minecraft.util.math.BlockPos(minX, minY, minZ), new net.minecraft.util.math.BlockPos(maxX, maxY, maxZ), 1);
-        var renderBlocks = Minecraft.getInstance().getBlockRenderDispatcher();
+        var renderBlocks = net.minecraft.client.Minecraft.getInstance().getBlockRenderDispatcher();
         *///?}
 
         tesselator.offset(-this.render.getOriginX(), -this.render.getOriginY(), -this.render.getOriginZ());
