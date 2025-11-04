@@ -131,6 +131,9 @@ public class GLRenderDevice implements RenderDevice {
 
             GL15.glUnmapBuffer(GlBufferTarget.PIXEL_PACK_BUFFER.getTargetParameter());
             GL15.glUnmapBuffer(GlBufferTarget.PIXEL_UNPACK_BUFFER.getTargetParameter());
+
+            this.bindBuffer(GlBufferTarget.PIXEL_PACK_BUFFER, null);
+            this.bindBuffer(GlBufferTarget.PIXEL_UNPACK_BUFFER, null);
         }
 
         @Override
