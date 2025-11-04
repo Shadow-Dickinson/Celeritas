@@ -23,7 +23,7 @@ public class VAOUtil {
 		} else if (arbSupported) {
 			ARBVertexArrayObject.glBindVertexArray(array);
 		} else if (appleSupported) {
-			APPLEVertexArrayObject.glBindVertexArray(array);
+			APPLEVertexArrayObject.glBindVertexArrayAPPLE(array);
 		} else {
 			throw new UnsupportedOperationException("VAO not supported");
 		}
@@ -35,7 +35,7 @@ public class VAOUtil {
 		} else if (arbSupported) {
 			ARBVertexArrayObject.nglDeleteVertexArrays(n, arrays);
 		} else if (appleSupported) {
-			APPLEVertexArrayObject.nglDeleteVertexArrays(n, arrays);
+			APPLEVertexArrayObject.nglDeleteVertexArraysAPPLE(n, arrays);
 		} else {
 			throw new UnsupportedOperationException("VAO not supported");
 		}
@@ -47,7 +47,7 @@ public class VAOUtil {
 		} else if (arbSupported) {
 			ARBVertexArrayObject.glDeleteVertexArrays(arrays);
 		} else if (appleSupported) {
-			APPLEVertexArrayObject.glDeleteVertexArrays(arrays);
+			APPLEVertexArrayObject.glDeleteVertexArraysAPPLE(arrays);
 		} else {
 			throw new UnsupportedOperationException("VAO not supported");
 		}
@@ -59,7 +59,7 @@ public class VAOUtil {
 		} else if (arbSupported) {
 			ARBVertexArrayObject.glDeleteVertexArrays(array);
 		} else if (appleSupported) {
-			APPLEVertexArrayObject.glDeleteVertexArrays(array);
+			APPLEVertexArrayObject.glDeleteVertexArraysAPPLE(array);
 		} else {
 			throw new UnsupportedOperationException("VAO not supported");
 		}
@@ -71,7 +71,7 @@ public class VAOUtil {
 		} else if (arbSupported) {
 			ARBVertexArrayObject.nglGenVertexArrays(n, arrays);
 		} else if (appleSupported) {
-			APPLEVertexArrayObject.nglGenVertexArrays(n, arrays);
+			APPLEVertexArrayObject.nglGenVertexArraysAPPLE(n, arrays);
 		} else {
 			throw new UnsupportedOperationException("VAO not supported");
 		}
@@ -83,7 +83,7 @@ public class VAOUtil {
 		} else if (arbSupported) {
 			ARBVertexArrayObject.glGenVertexArrays(arrays);
 		} else if (appleSupported) {
-			APPLEVertexArrayObject.glGenVertexArrays(arrays);
+			APPLEVertexArrayObject.glGenVertexArraysAPPLE(arrays);
 		} else {
 			throw new UnsupportedOperationException("VAO not supported");
 		}
@@ -95,7 +95,7 @@ public class VAOUtil {
 		} else if (arbSupported) {
 			return ARBVertexArrayObject.glGenVertexArrays();
 		} else if (appleSupported) {
-			return APPLEVertexArrayObject.glGenVertexArrays();
+			return APPLEVertexArrayObject.glGenVertexArraysAPPLE();
 		} else {
 			throw new UnsupportedOperationException("VAO not supported");
 		}

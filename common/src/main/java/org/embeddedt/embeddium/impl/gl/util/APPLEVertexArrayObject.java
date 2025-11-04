@@ -34,42 +34,42 @@ public class APPLEVertexArrayObject {
 
 	public static final boolean supported = bindVertexArray != 0;
 
-	public static void glBindVertexArray(@NativeType("GLuint") int array) {
+	public static void glBindVertexArrayAPPLE(@NativeType("GLuint") int array) {
 		JNI.callV(array, bindVertexArray);
 	}
 
-	public static void nglDeleteVertexArrays(int n, long arrays) {
+	public static void nglDeleteVertexArraysAPPLE(int n, long arrays) {
 		JNI.callPV(n, arrays, deleteVertexArrays);
 	}
 
-	public static void glDeleteVertexArrays(@NativeType("GLuint const *") IntBuffer arrays) {
-		nglDeleteVertexArrays(arrays.remaining(), memAddress(arrays));
+	public static void glDeleteVertexArraysAPPLE(@NativeType("GLuint const *") IntBuffer arrays) {
+		nglDeleteVertexArraysAPPLE(arrays.remaining(), memAddress(arrays));
 	}
 
-	public static void glDeleteVertexArrays(@NativeType("GLuint const *") int array) {
+	public static void glDeleteVertexArraysAPPLE(@NativeType("GLuint const *") int array) {
 		MemoryStack stack = stackGet(); int stackPointer = stack.getPointer();
 		try {
 			IntBuffer arrays = stack.callocInt(1);
 			arrays.put(0, array);
-			nglDeleteVertexArrays(1, memAddress(arrays));
+			nglDeleteVertexArraysAPPLE(1, memAddress(arrays));
 		} finally {
 			stack.setPointer(stackPointer);
 		}
 	}
 
-	public static void nglGenVertexArrays(int n, long arrays) {
+	public static void nglGenVertexArraysAPPLE(int n, long arrays) {
 		JNI.callPV(n, arrays, genVertexArrays);
 	}
 
-	public static void glGenVertexArrays(@NativeType("GLuint *") IntBuffer arrays) {
-		nglGenVertexArrays(arrays.remaining(), memAddress(arrays));
+	public static void glGenVertexArraysAPPLE(@NativeType("GLuint *") IntBuffer arrays) {
+		nglGenVertexArraysAPPLE(arrays.remaining(), memAddress(arrays));
 	}
 
-	public static int glGenVertexArrays() {
+	public static int glGenVertexArraysAPPLE() {
 		MemoryStack stack = stackGet(); int stackPointer = stack.getPointer();
 		try {
 			IntBuffer arrays = stack.callocInt(1);
-			nglGenVertexArrays(1, memAddress(arrays));
+			nglGenVertexArraysAPPLE(1, memAddress(arrays));
 			return arrays.get(0);
 		} finally {
 			stack.setPointer(stackPointer);
