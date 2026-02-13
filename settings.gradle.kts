@@ -1,56 +1,42 @@
-import dev.kikugie.stonecutter.data.tree.TreeBuilder
+import dev.kikugie.stonecutter.data.tree.builder.TreeBuilder
 
 pluginManagement {
     repositories {
         mavenLocal()
         mavenCentral()
         gradlePluginPortal()
-        maven {
-            name = "sponge"
-            url = uri("https://repo.spongepowered.org/maven-public/")
-            content {
-                includeGroupAndSubgroups("org.spongepowered")
+        exclusiveContent {
+            forRepository { maven("https://maven.neoforged.net/") }
+            filter {
+                includeGroup("net.neoforged")
             }
         }
-        maven {
-            name = "Fabric Maven"
-            url = uri("https://maven.fabricmc.net/")
-            content {
+        exclusiveContent {
+            forRepository { maven("https://maven.kikugie.dev/releases") }
+            forRepository { maven("https://maven.kikugie.dev/snapshots") }
+            filter {
+                includeGroup("dev.kikugie")
+            }
+        }
+        exclusiveContent {
+            forRepository { maven("https://maven.fabricmc.net/") }
+            filter {
                 includeGroupAndSubgroups("net.fabricmc")
                 includeGroup("fabric-loom")
             }
         }
-        maven("https://maven.minecraftforge.net/") {
-            content {
-                includeGroupAndSubgroups("net.minecraftforge")
+        exclusiveContent {
+            forRepository { maven("https://maven.ornithemc.net/releases") }
+            filter {
+                includeModule("io.github.gaming32", "signature-changer")
+                includeGroupAndSubgroups("net.ornithemc")
+                includeGroup("ploceus")
             }
         }
-        maven("https://maven.neoforged.net/releases") {
-            content {
-                includeGroupAndSubgroups("net.neoforged")
-            }
-        }
-        maven("https://maven.kikugie.dev/releases") {
-            content {
-                includeGroupAndSubgroups("dev.kikugie")
-            }
-        }
-        maven("https://maven.kikugie.dev/snapshots") {
-            content {
-                includeGroupAndSubgroups("dev.kikugie")
-            }
-        }
-        maven {
-            name = "wagyourtail releases"
-            url = uri("https://maven.wagyourtail.xyz/releases")
-            content {
-                includeGroupAndSubgroups("xyz.wagyourtail")
-            }
-        }
-        maven {
-            name = "wagyourtail snapshots"
-            url = uri("https://maven.wagyourtail.xyz/snapshots")
-            content {
+        exclusiveContent {
+            forRepository { maven("https://maven.wagyourtail.xyz/snapshots") }
+            forRepository { maven("https://maven.wagyourtail.xyz/releases") }
+            filter {
                 includeGroupAndSubgroups("xyz.wagyourtail")
             }
         }
@@ -59,11 +45,31 @@ pluginManagement {
                 includeGroupAndSubgroups("org.taumc")
             }
         }
+        exclusiveContent {
+            forRepository { maven("https://nexus.gtnewhorizons.com/repository/public/") }
+            filter {
+                includeGroupAndSubgroups("com.gtnewhorizons")
+            }
+        }
+        maven("https://maven.minecraftforge.net/") {
+            content {
+                includeGroupAndSubgroups("net.minecraftforge")
+            }
+        }
+        maven {
+            name = "sponge"
+            url = uri("https://repo.spongepowered.org/maven-public/")
+            content {
+                includeGroupAndSubgroups("org.spongepowered")
+            }
+        }
     }
 
     plugins {
         id("org.taumc.gradle.versioning") version(extra["taugradle_version"].toString())
         id("org.taumc.gradle.publishing") version(extra["taugradle_version"].toString())
+        id("net.neoforged.moddev") version "2.0.134"
+        id("net.neoforged.moddev.legacyforge") version "2.0.134"
     }
 }
 
@@ -95,6 +101,10 @@ if(file("forge1710").exists() && isVersionIncluded("1.7.10")) {
     include("forge1710")
 }
 
+if(file("forge122").exists() && isVersionIncluded("1.12.2")) {
+    include("forge122")
+}
+
 fun <T> createStonecutterProject(subprojectFolder: String, versions: List<T>, mcVersionGetter: (version: T) -> String = { v -> v.toString() }, action: TreeBuilder.(versions: List<T>) -> Unit) {
     if (includedSubprojectsProp != null && !includedSubprojectsProp.contains(subprojectFolder)) {
         println("Skipping project $subprojectFolder by request")
@@ -117,12 +127,7 @@ fun <T> createStonecutterProject(subprojectFolder: String, versions: List<T>, mc
     }
 }
 
-createStonecutterProject("forge122", listOf("1.12.2", "1.10.2")) { versions ->
-    centralScript = "build.gradle.kts"
-    versions(versions)
-}
-
-createStonecutterProject("babric", listOf("1.2.5", "1.0.0-beta.7.3", "1.0.0-beta.8.1", "1.7.10", "1.8.9")) { versions ->
+createStonecutterProject("ornithe", listOf("1.2.5", "1.0.0-beta.7.3", "1.0.0-beta.8.1", "1.7.10", "1.8.9")) { versions ->
     centralScript = "build.gradle.kts"
     versions(versions)
 }
@@ -131,11 +136,10 @@ data class CeleritasTarget(val friendlyName: String, val loaders: List<String>, 
 
 createStonecutterProject("modern", listOf(
         CeleritasTarget("1.20.1", listOf("forge", "fabric")),
-        //CeleritasTarget("1.16.5", listOf("forge")),
-        //CeleritasTarget("1.18.2", listOf("forge")),
+        CeleritasTarget("1.16.5", listOf("forge")),
+        CeleritasTarget("1.18.2", listOf("forge")),
         //CeleritasTarget("1.20.4", listOf("neoforge")),
         CeleritasTarget("1.21.1", listOf("fabric", "neoforge")),
-        CeleritasTarget("1.21.8", listOf("neoforge")),
         //CeleritasTarget("1.19.2", listOf("forge", "fabric"))
 ), { it.friendlyName }) { targets ->
     targets.forEach {
@@ -155,3 +159,5 @@ createStonecutterProject("modern", listOf(
         }
     }
 }
+
+include("postmodern")

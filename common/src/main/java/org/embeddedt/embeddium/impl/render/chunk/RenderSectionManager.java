@@ -10,7 +10,9 @@ import org.embeddedt.embeddium.impl.gl.device.RenderDevice;
 import org.embeddedt.embeddium.impl.gl.profiling.TimerQueryManager;
 import org.embeddedt.embeddium.impl.render.chunk.compile.ChunkBuildContext;
 import org.embeddedt.embeddium.impl.render.chunk.compile.ChunkBuildOutput;
+import org.embeddedt.embeddium.impl.render.chunk.compile.ChunkTaskOutput;
 import org.embeddedt.embeddium.impl.render.chunk.compile.executor.ChunkBuilder;
+import org.embeddedt.embeddium.impl.render.chunk.compile.executor.ChunkJobMetricsTracker;
 import org.embeddedt.embeddium.impl.render.chunk.compile.executor.ChunkJobResult;
 import org.embeddedt.embeddium.impl.render.chunk.compile.executor.ChunkJobCollector;
 import org.embeddedt.embeddium.impl.render.chunk.compile.tasks.ChunkBuilderSortTask;
@@ -22,6 +24,7 @@ import org.embeddedt.embeddium.impl.render.chunk.lists.ChunkRenderList;
 import org.embeddedt.embeddium.impl.render.chunk.lists.RenderListManager;
 import org.embeddedt.embeddium.impl.render.chunk.lists.SectionTicker;
 import org.embeddedt.embeddium.impl.render.chunk.lists.SortedRenderLists;
+import org.embeddedt.embeddium.impl.render.chunk.metrics.RenderSectionMetricsTracker;
 import org.embeddedt.embeddium.impl.render.chunk.occlusion.AsyncOcclusionMode;
 import org.embeddedt.embeddium.impl.render.chunk.occlusion.VisibilityEncoding;
 import org.embeddedt.embeddium.impl.render.chunk.region.RenderRegion;
@@ -49,6 +52,12 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 public abstract class RenderSectionManager {
+    /**
+     * When true, the section manager will continuously mark all sections as needing to be remeshed whenever the
+     * update queue empties.
+     */
+    protected static final boolean CONTINUOUSLY_REMESH_WORLD = false;
+
     private final ChunkBuilder builder;
 
     private final Thread renderThread = Thread.currentThread();
@@ -57,7 +66,7 @@ public abstract class RenderSectionManager {
 
     private final Long2ReferenceMap<RenderSection> sectionByPosition = new Long2ReferenceOpenHashMap<>();
 
-    private final ConcurrentLinkedDeque<ChunkJobResult<ChunkBuildOutput>> buildResults = new ConcurrentLinkedDeque<>();
+    private final ConcurrentLinkedDeque<ChunkJobResult<? extends ChunkTaskOutput>> buildResults = new ConcurrentLinkedDeque<>();
     private final ConcurrentLinkedDeque<Runnable> asyncSubmittedTasks = new ConcurrentLinkedDeque<>();
 
     private final ChunkRenderer chunkRenderer;
@@ -84,6 +93,12 @@ public abstract class RenderSectionManager {
     private final Object2ObjectOpenHashMap<TerrainRenderPass, TimerQueryManager> renderPassDrawTimers = new Object2ObjectOpenHashMap<>();
 
     protected final ReferenceSet<RenderSection> sectionsRequestingUpdate = new ReferenceOpenHashSet<>();
+
+    @Getter
+    protected final ChunkJobMetricsTracker jobMetricsTracker = new ChunkJobMetricsTracker();
+
+    @Getter
+    protected final RenderSectionMetricsTracker sectionMetricsTracker = new RenderSectionMetricsTracker();
 
     @Deprecated
     public RenderSectionManager(RenderPassConfiguration<?> configuration, Supplier<ChunkBuildContext> contextSupplier,
@@ -246,13 +261,20 @@ public abstract class RenderSectionManager {
         }
     }
 
-    protected abstract boolean shouldRespectUpdateTaskQueueSizeLimit();
+    /**
+     * {@return true if the renderer should respect per-frame queue limits and not try to update as many chunks as
+     * possible per frame}
+     */
+    protected boolean shouldRespectUpdateTaskQueueSizeLimit() {
+        return true;
+    }
 
     private void createTerrainRenderList(Viewport viewport, int frame, boolean spectator) {
         final var searchDistance = this.getSearchDistance();
         final var useOcclusionCulling = this.shouldUseOcclusionCulling(viewport, spectator);
 
-        this.getCurrentRenderListManager().startGraphUpdate(viewport, frame, searchDistance, useOcclusionCulling, !this.shouldRespectUpdateTaskQueueSizeLimit());
+        this.getCurrentRenderListManager().startGraphUpdate(viewport, frame, this.regions.getRegionIdsLength(),
+                searchDistance, useOcclusionCulling, !this.shouldRespectUpdateTaskQueueSizeLimit());
     }
 
     protected abstract boolean useFogOcclusion();
@@ -296,6 +318,8 @@ public abstract class RenderSectionManager {
             this.shadowRenderListManager.attachRenderSection(renderSection);
         }
 
+        this.invalidateCachedSectionData(renderSection);
+
         if (this.isSectionVisuallyEmpty(x, y, z)) {
             this.updateSectionInfo(renderSection, RenderSection.EMPTY_DATA);
         } else {
@@ -319,12 +343,16 @@ public abstract class RenderSectionManager {
             region.removeSection(section);
         }
 
+        this.invalidateCachedSectionData(section);
+
         this.updateSectionInfo(section, null);
 
         this.renderListManager.detachRenderSection(section);
         if (this.shadowRenderListManager != null) {
             this.shadowRenderListManager.detachRenderSection(section);
         }
+
+        this.sectionMetricsTracker.removeSection(section);
 
         section.delete();
 
@@ -382,6 +410,7 @@ public abstract class RenderSectionManager {
 
     public void updateChunks(boolean updateImmediately) {
         this.regions.update();
+        this.jobMetricsTracker.tick();
 
         // Promotion of the interim rebuild list is not required if a graph update is requested, as the graph
         // generates a new rebuild list anyway
@@ -392,6 +421,9 @@ public abstract class RenderSectionManager {
         this.sectionsRequestingUpdate.clear();
 
         if (!rebuildListHasUpdates()) {
+            if (CONTINUOUSLY_REMESH_WORLD && !this.getCurrentRenderListManager().getRebuildLists().hasAdditionalUpdates()) {
+                this.scheduleRebuildAll();
+            }
             return;
         }
 
@@ -426,7 +458,7 @@ public abstract class RenderSectionManager {
         this.processChunkBuildResults(results);
 
         for (var result : results) {
-            result.delete();
+            result.output().delete();
         }
 
         // Forcefully mark the graph as needing updates if the previous render list detected an overflow of the
@@ -440,14 +472,15 @@ public abstract class RenderSectionManager {
         this.getCurrentRenderListManager().tickVisibleRenders();
     }
 
-    private void processChunkBuildResults(ArrayList<ChunkBuildOutput> results) {
+    private void processChunkBuildResults(ArrayList<ChunkJobResult.Success<? extends ChunkTaskOutput>> results) {
         var filtered = filterChunkBuildResults(results);
 
-        this.regions.uploadMeshes(RenderDevice.INSTANCE.createCommandList(), filtered);
+        this.regions.uploadMeshes(RenderDevice.INSTANCE.createCommandList(), filtered, this::markGraphDirty);
 
-        for (var result : filtered) {
-            if(result.info != null) {
-                boolean changed = this.updateSectionInfo(result.render, result.info);
+        for (var holder : filtered) {
+            var result = holder.output();
+            if (result instanceof ChunkBuildOutput buildResult) {
+                boolean changed = this.updateSectionInfo(result.render, buildResult.info);
 
                 if (changed) {
                     // The chunk graph must be rebuilt if the render section reports the info has changed. This
@@ -457,7 +490,7 @@ public abstract class RenderSectionManager {
                 }
 
                 // We only change the translucency info on full rebuilds, as sorts can keep using the same data
-                this.updateTranslucencyInfo(result.render, result.meshes);
+                this.updateTranslucencyInfo(result.render, buildResult.meshes);
             }
 
             var job = result.render.getBuildCancellationToken();
@@ -467,6 +500,7 @@ public abstract class RenderSectionManager {
             }
 
             result.render.setLastBuiltFrame(result.buildTime);
+            this.sectionMetricsTracker.updateSectionBuildDuration(result.render, holder.executionTimeNanos());
         }
     }
 
@@ -474,7 +508,7 @@ public abstract class RenderSectionManager {
         Map<TerrainRenderPass, TranslucentQuadAnalyzer.SortState> sortStates = new Reference2ObjectArrayMap<>();
         for(var entry : meshes.entrySet()) {
             if(entry.getKey().isSorted()) {
-                sortStates.put(entry.getKey(), entry.getValue().getSortState().compactForStorage());
+                sortStates.put(entry.getKey(), Objects.requireNonNull(entry.getValue().sortState()).compactForStorage());
             }
         }
         render.setTranslucencySortStates(sortStates.isEmpty() ? Collections.emptyMap() : sortStates);
@@ -501,31 +535,39 @@ public abstract class RenderSectionManager {
         return changed;
     }
 
-    private static List<ChunkBuildOutput> filterChunkBuildResults(ArrayList<ChunkBuildOutput> outputs) {
-        var map = new Reference2ReferenceLinkedOpenHashMap<RenderSection, ChunkBuildOutput>();
+    private static List<ChunkJobResult.Success<? extends ChunkTaskOutput>> filterChunkBuildResults(ArrayList<ChunkJobResult.Success<? extends ChunkTaskOutput>> outputs) {
+        var map = new Reference2ReferenceLinkedOpenHashMap<RenderSection, ChunkJobResult.Success<? extends ChunkTaskOutput>>();
 
-        for (var output : outputs) {
+        for (var holder : outputs) {
+            var output = holder.output();
             if (output.render.isDisposed() || output.render.getLastBuiltFrame() > output.buildTime) {
                 continue;
             }
 
             var render = output.render;
-            var previous = map.get(render);
+            var previousHolder = map.get(render);
 
-            if (previous == null || previous.buildTime < output.buildTime) {
-                map.put(render, output);
+            if (previousHolder == null || previousHolder.output().buildTime < output.buildTime) {
+                map.put(render, holder);
             }
         }
 
         return new ArrayList<>(map.values());
     }
 
-    private ArrayList<ChunkBuildOutput> collectChunkBuildResults() {
-        ArrayList<ChunkBuildOutput> results = new ArrayList<>();
-        ChunkJobResult<ChunkBuildOutput> result;
+    private ArrayList<ChunkJobResult.Success<? extends ChunkTaskOutput>> collectChunkBuildResults() {
+        ArrayList<ChunkJobResult.Success<? extends ChunkTaskOutput>> results = new ArrayList<>();
+        ChunkJobResult<? extends ChunkTaskOutput> result;
 
         while ((result = this.buildResults.poll()) != null) {
-            results.add(result.unwrap());
+            if (result instanceof ChunkJobResult.Success<? extends ChunkTaskOutput> successfulResult) {
+                this.jobMetricsTracker.collectMetrics(successfulResult);
+                results.add(successfulResult);
+            } else if (result instanceof ChunkJobResult.Failure<? extends ChunkTaskOutput> failure) {
+                failure.abort();
+            } else {
+                throw new AssertionError();
+            }
         }
 
         return results;
@@ -549,7 +591,7 @@ public abstract class RenderSectionManager {
                 continue;
             }
 
-            ChunkBuilderTask<ChunkBuildOutput> task = type.isSort() ? this.createSortTask(section, frame) : this.createRebuildTask(section, frame);
+            ChunkBuilderTask<? extends ChunkTaskOutput> task = type.isSort() ? this.createSortTask(section, frame) : this.createRebuildTask(section, frame);
 
             if (task == null && type.isSort()) {
                 // Ignore sorts that became invalid
@@ -568,7 +610,7 @@ public abstract class RenderSectionManager {
                     section.setNeedsDynamicTranslucencySorting(false);
                 }
             } else {
-                var result = ChunkJobResult.successfully(new ChunkBuildOutput(section, RenderSection.EMPTY_DATA, Reference2ReferenceMaps.emptyMap(), frame));
+                var result = new ChunkJobResult.Success<>(new ChunkBuildOutput(section, RenderSection.EMPTY_DATA, Reference2ReferenceMaps.emptyMap(), frame), -1);
                 this.buildResults.add(result);
 
                 section.setBuildCancellationToken(null);
@@ -615,7 +657,7 @@ public abstract class RenderSectionManager {
         this.builder.shutdown(); // stop all the workers, and cancel any tasks
 
         for (var result : this.collectChunkBuildResults()) {
-            result.delete(); // delete resources for any pending tasks (including those that were cancelled)
+            result.output().delete(); // delete resources for any pending tasks (including those that were cancelled)
         }
 
         this.renderListManager.destroy();
@@ -650,8 +692,13 @@ public abstract class RenderSectionManager {
         return sections;
     }
 
-    public void scheduleAsyncTask(Runnable runnable) {
-        asyncSubmittedTasks.add(runnable);
+    public final void scheduleAsyncTask(Runnable runnable) {
+        if (Thread.currentThread() == this.renderThread) {
+            // Run immediately, otherwise the thread may deadlock waiting for itself
+            runnable.run();
+        } else {
+            asyncSubmittedTasks.add(runnable);
+        }
     }
 
     private void scheduleRebuildOffThread(int x, int y, int z, boolean important) {
@@ -667,10 +714,16 @@ public abstract class RenderSectionManager {
         this.scheduleSectionForRebuild(x, y, z, important);
     }
 
+    protected void invalidateCachedSectionData(RenderSection section) {
+
+    }
+
     protected void scheduleSectionForRebuild(int x, int y, int z, boolean important) {
         RenderSection section = this.sectionByPosition.get(PositionUtil.packSection(x, y, z));
 
         if (section != null) {
+            this.invalidateCachedSectionData(section);
+
             ChunkUpdateType pendingUpdate;
 
             if (allowImportantRebuilds() && (important || this.shouldPrioritizeRebuild(section))) {
@@ -679,10 +732,7 @@ public abstract class RenderSectionManager {
                 pendingUpdate = ChunkUpdateType.REBUILD;
             }
 
-            pendingUpdate = ChunkUpdateType.getPromotionUpdateType(section.getPendingUpdate(), pendingUpdate);
-            if (pendingUpdate != null) {
-                section.setPendingUpdate(pendingUpdate);
-
+            if (section.requestUpdate(pendingUpdate)) {
                 if (!this.getCurrentRenderListManager().isNeedsUpdate() && this.sectionsRequestingUpdate.size() < this.builder.getSchedulingBudget()) {
                     this.sectionsRequestingUpdate.add(section);
                 } else {
@@ -692,13 +742,29 @@ public abstract class RenderSectionManager {
         }
     }
 
+    public void scheduleRebuildAll() {
+        for (var section : this.sectionByPosition.values()) {
+            if (!this.isSectionVisuallyEmpty(section.getChunkX(), section.getChunkY(), section.getChunkZ())) {
+                this.invalidateCachedSectionData(section);
+                section.requestUpdate(ChunkUpdateType.REBUILD);
+            }
+        }
+        this.markGraphDirty();
+    }
+
     private static final float NEARBY_REBUILD_DISTANCE = MathUtil.square(16.0f);
 
     private boolean shouldPrioritizeRebuild(RenderSection section) {
         return this.lastCameraPosition != null && section.getSquaredDistanceFromBlockCenter(this.lastCameraPosition.x(), this.lastCameraPosition.y(), this.lastCameraPosition.z()) < NEARBY_REBUILD_DISTANCE;
     }
 
-    protected abstract boolean allowImportantRebuilds();
+    /**
+     * {@return true if rebuilds of chunks near the player should block the main thread, reduces flickering but will
+     * potentially cause lag spikes}
+     */
+    protected boolean allowImportantRebuilds() {
+        return false;
+    }
 
     private float getEffectiveRenderDistance() {
         var color = ChunkShaderFogComponent.FOG_SERVICE.getFogColor();
@@ -879,5 +945,9 @@ public abstract class RenderSectionManager {
 
     public final Collection<RenderSection> getSectionsWithGlobalEntities() {
         return ReferenceSets.unmodifiable(this.sectionsWithGlobalEntities);
+    }
+
+    public String getTickerDebugString() {
+        return this.getCurrentRenderListManager().getTickerDebugString();
     }
 }

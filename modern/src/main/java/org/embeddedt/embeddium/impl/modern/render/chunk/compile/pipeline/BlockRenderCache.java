@@ -4,14 +4,19 @@ import lombok.Getter;
 import net.irisshaders.iris.shaderpack.materialmap.WorldRenderingSettings;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
+import org.embeddedt.embeddium.impl.Celeritas;
 import org.embeddedt.embeddium.impl.model.color.ColorProviderRegistry;
+import org.embeddedt.embeddium.impl.model.light.DiffuseProvider;
 import org.embeddedt.embeddium.impl.model.light.LightPipelineProvider;
-import org.embeddedt.embeddium.impl.model.light.data.ArrayLightDataCache;
 //? if forgelike && <1.19 {
 /*import org.embeddedt.embeddium.impl.render.EmbeddiumRenderLayerCache;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 *///?}
+import org.embeddedt.embeddium.impl.model.quad.ArrayLightDataCache;
+import org.embeddedt.embeddium.impl.model.quad.properties.ModelQuadFacing;
+import org.embeddedt.embeddium.impl.modern.util.ModernQuadFacing;
+import org.embeddedt.embeddium.impl.util.WorldUtil;
 import org.embeddedt.embeddium.impl.world.WorldSlice;
 import org.embeddedt.embeddium.impl.world.cloned.ChunkRenderContext;
 import net.minecraft.client.Minecraft;
@@ -46,15 +51,31 @@ public class BlockRenderCache {
         this.worldSlice = new WorldSlice(world);
         this.lightDataCache = new ArrayLightDataCache(this.worldSlice);
 
-        LightPipelineProvider lightPipelineProvider = new LightPipelineProvider(this.lightDataCache, !WorldRenderingSettings.INSTANCE.shouldDisableDirectionalShading());
+        LightPipelineProvider lightPipelineProvider = new LightPipelineProvider(this.lightDataCache,
+                WorldRenderingSettings.INSTANCE.shouldDisableDirectionalShading() ? DiffuseProvider.NONE : new DiffuseProvider() {
+                    @Override
+                    public float getDiffuse(float normalX, float normalY, float normalZ, boolean shade) {
+                        //? if forgelike && >=1.19 {
+                        return world.getShade(normalX, normalY, normalZ, shade);
+                        //?} else if forgelike && <1.19 {
+                        /*if (!shade) return world.effects().constantAmbientLight() ? 0.9f : 1.0f;
+                        return net.minecraftforge.client.model.pipeline.LightUtil.diffuseLight(normalX, normalY, normalZ);
+                        *///?} else {
+                        /*throw new IllegalStateException();
+                        *///?}
+                    }
+
+                    @Override
+                    public float getDiffuse(ModelQuadFacing lightFace, boolean shade) {
+                        return WorldUtil.getShade(world, ModernQuadFacing.toDirection(lightFace), shade);
+                    }
+                },
+                Celeritas.options().quality.useQuadNormalsForShading);
 
         var colorRegistry = new ColorProviderRegistry(client.getBlockColors());
 
         this.blockRenderer = new BlockRenderer(colorRegistry, lightPipelineProvider,
-                //? if <1.21.5 {
                 WorldRenderingSettings.INSTANCE.getBlockTypeIds()
-                //?} else
-                /*null*/
         );
         this.fluidRenderer = new FluidRenderer(colorRegistry, lightPipelineProvider);
         this.lightPipelineProvider = lightPipelineProvider;
@@ -79,7 +100,7 @@ public class BlockRenderCache {
      * Initialize the render cache for a new chunk.
      */
     public void init(ChunkRenderContext context) {
-        this.lightDataCache.reset(context.getOrigin());
+        this.lightDataCache.reset(context.getOrigin().minBlockX(), context.getOrigin().minBlockY(), context.getOrigin().minBlockZ());
         this.lightPipelineProvider.reset();
         this.worldSlice.copyData(context);
     }

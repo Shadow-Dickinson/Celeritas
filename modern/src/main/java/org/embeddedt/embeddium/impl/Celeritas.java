@@ -1,5 +1,6 @@
 package org.embeddedt.embeddium.impl;
 
+import net.minecraft.client.GraphicsStatus;
 import net.minecraft.client.Minecraft;
 
 //? if forge && >=1.18 {
@@ -132,7 +133,7 @@ public class Celeritas /*? if fabric {*/ /*implements ClientModInitializer *//*?
 
     private static void commonClientInit() {
         GLRenderDevice.VANILLA_STATE_RESETTER = () -> {
-            //? if >=1.17 && <1.21.5
+            //? if >=1.17
             com.mojang.blaze3d.vertex.BufferUploader.reset();
             //? if <1.17
             /*com.mojang.blaze3d.vertex.VertexBuffer.unbind();*/
@@ -193,5 +194,9 @@ public class Celeritas /*? if fabric {*/ /*implements ClientModInitializer *//*?
 
     public static boolean canApplyTranslucencySorting() {
         return Celeritas.options().performance.useTranslucentFaceSorting && !ShaderModBridge.isNvidiumEnabled();
+    }
+
+    public static boolean areGraphicsFancy() {
+        return Minecraft.getInstance().options.graphicsMode/*? if >=1.19 {*/().get()/*?}*/ != GraphicsStatus.FAST;
     }
 }

@@ -18,7 +18,9 @@ public abstract class MeshDataMixin {
      * @reason Avoid slow memory accesses
      ^/
     @Overwrite
-    private static Vector3f[] unpackQuadCentroids(ByteBuffer buffer, int vertices, VertexFormat format) {
+    private static
+    Vector3f[]
+    unpackQuadCentroids(ByteBuffer buffer, int vertices, VertexFormat format) {
         int vertexStride = format.getVertexSize();
         int primitiveCount = vertices / 4;
 
@@ -38,7 +40,9 @@ public abstract class MeshDataMixin {
             float y2 = MemoryUtil.memGetFloat(v2 + 4);
             float z2 = MemoryUtil.memGetFloat(v2 + 8);
 
-            centers[index] = new Vector3f((x1 + x2) * 0.5F, (y1 + y2) * 0.5F, (z1 + z2) * 0.5F);
+            centers[index] = new Vector3f(
+                    (x1 + x2) * 0.5F, (y1 + y2) * 0.5F, (z1 + z2) * 0.5F
+            );
         }
 
         return centers;

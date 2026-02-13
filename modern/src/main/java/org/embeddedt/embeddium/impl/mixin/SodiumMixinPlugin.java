@@ -5,14 +5,15 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.embeddedt.embeddium.impl.asm.AnnotationProcessingEngine;
 import org.embeddedt.embeddium.impl.asm.ClientLevelLambdaRemover;
-import org.embeddedt.embeddium.impl.config.ConfigMigrator;
 import org.embeddedt.embeddium.impl.loader.common.EarlyLoaderServices;
 import org.embeddedt.embeddium.impl.util.MixinClassValidator;
+import org.embeddedt.embeddium.impl.util.PlatformUtil;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 import java.io.IOException;
+import java.lang.reflect.InvocationTargetException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -38,7 +39,7 @@ public class SodiumMixinPlugin implements IMixinConfigPlugin {
         if (!hasLoaded) {
             hasLoaded = true;
             try {
-                config = MixinConfig.load(ConfigMigrator.handleConfigMigration("embeddium-mixins.properties").toFile());
+                config = MixinConfig.load(PlatformUtil.getConfigDir().resolve("embeddium-mixins.properties").toFile());
             } catch (Exception e) {
                 throw new RuntimeException("Could not load configuration file for " + MODNAME, e);
             }
@@ -55,8 +56,14 @@ public class SodiumMixinPlugin implements IMixinConfigPlugin {
             }
             *///?}
 
-            //? if forge && <=1.20.1
-            org.embeddedt.embeddium.impl.asm.legacy.LegacyAddonPatcher.install();
+            try {
+                Class<?> clz = Class.forName("org.embeddedt.embeddium.impl.asm.legacy.LegacyAddonPatcher");
+                var installMethod = clz.getDeclaredMethod("install");
+                installMethod.invoke(null);
+            } catch (ClassNotFoundException ignored) {
+            } catch (ReflectiveOperationException e) {
+                this.logger.error("Error installing legacy patcher", e);
+            }
         }
 
 
@@ -162,6 +169,6 @@ public class SodiumMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.equals("net.irisshaders.iris.mixin.MixinGameRenderer")) {
             org.embeddedt.embeddium.impl.asm.ShaderOverridePatcher.patchGameRenderer(targetClass);
         }
-        //? }
+        //?}
     }
 }

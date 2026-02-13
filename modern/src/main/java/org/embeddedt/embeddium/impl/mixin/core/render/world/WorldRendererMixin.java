@@ -8,15 +8,13 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import net.minecraft.client.renderer.*;
 //? if neoforge
 /*import net.neoforged.neoforge.client.ClientHooks;*/
-//? if >=1.21.5 {
-/*import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayerGroup;
-import net.minecraft.client.renderer.chunk.ChunkSectionsToRender;
-*///?}
+import net.minecraft.world.phys.Vec3;
 import org.embeddedt.embeddium.api.math.JomlHelper;
 import org.embeddedt.embeddium.impl.gl.device.RenderDevice;
 import org.embeddedt.embeddium.impl.modern.render.chunk.ChunkRenderMatricesBuilder;
 import org.embeddedt.embeddium.impl.render.CeleritasWorldRenderer;
+import org.embeddedt.embeddium.impl.render.chunk.shader.ChunkShaderFogComponent;
+import org.embeddedt.embeddium.impl.render.terrain.SimpleWorldRenderer;
 import org.embeddedt.embeddium.impl.render.viewport.ViewportProvider;
 import org.embeddedt.embeddium.impl.world.WorldRendererExtended;
 import net.minecraft.client.Camera;
@@ -127,7 +125,7 @@ public abstract class WorldRendererMixin implements WorldRendererExtended {
         RenderDevice.enterManagedCode();
 
         try {
-            this.renderer.setWorldWithoutReload(world);
+            this.renderer.setWorld(world);
         } finally {
             RenderDevice.exitManagedCode();
         }
@@ -160,7 +158,6 @@ public abstract class WorldRendererMixin implements WorldRendererExtended {
      * @reason Redirect the chunk layer render passes to our renderer
      * @author JellySquid
      */
-    //? if <1.21.5 {
     @Overwrite
     private void /*? if <1.20.2 {*/ renderChunkLayer /*?} else {*/ /*renderSectionLayer *//*?}*/(RenderType renderLayer, /*? if <1.20.6 {*/ PoseStack matrices, /*?}*/ double x, double y, double z /*? if >=1.20.6 {*/ /*,Matrix4f pose *//*?}*/ /*? if >=1.17 {*/, Matrix4f matrix /*?}*/) {
         RenderDevice.enterManagedCode();
@@ -172,7 +169,8 @@ public abstract class WorldRendererMixin implements WorldRendererExtended {
         *///?}
 
         try {
-            this.renderer.drawChunkLayer(renderLayer, pose, x, y, z);
+            this.renderer.setCurrentChunkRenderPose(pose);
+            this.renderer.drawChunkLayer(renderLayer, x, y, z);
         } finally {
             RenderDevice.exitManagedCode();
         }
@@ -196,21 +194,6 @@ public abstract class WorldRendererMixin implements WorldRendererExtended {
         renderLayer.clearRenderState();
         *///?}
     }
-    //?} else {
-    /*@Redirect(method = "lambda$addMainPass$3", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/chunk/ChunkSectionsToRender;renderGroup(Lnet/minecraft/client/renderer/chunk/ChunkSectionLayerGroup;)V"))
-    private void renderChunkLayer(ChunkSectionsToRender renderObject, ChunkSectionLayerGroup group, @Local(ordinal = 0) Matrix4f pose, @Local(ordinal = 0) Camera camera) {
-        RenderDevice.enterManagedCode();
-
-        try {
-            var pos = camera.getPosition();
-            for (var layer : group.layers()) {
-                this.renderer.drawChunkLayer(layer, pose, pos.x(), pos.y(), pos.z());
-            }
-        } finally {
-            RenderDevice.exitManagedCode();
-        }
-    }
-    *///?}
 
     /**
      * @reason Redirect the terrain setup phase to our renderer
@@ -232,8 +215,18 @@ public abstract class WorldRendererMixin implements WorldRendererExtended {
 
         RenderDevice.enterManagedCode();
 
+        Vec3 pos = camera.getPosition();
+        float pitch = camera.getXRot();
+        float yaw = camera.getYRot();
+        float fogDistance = ChunkShaderFogComponent.FOG_SERVICE.getFogCutoff();
+
+        var cameraState = new SimpleWorldRenderer.CameraState(
+                pos.x, pos.y, pos.z,
+                pitch, yaw, fogDistance
+        );
+
         try {
-            this.renderer.setupTerrain(camera, viewport, this.frame++, spectator, FlawlessFrames.isActive());
+            this.renderer.setupTerrain(viewport, cameraState, this.frame++, spectator, FlawlessFrames.isActive());
         } finally {
             RenderDevice.exitManagedCode();
         }
@@ -299,18 +292,10 @@ public abstract class WorldRendererMixin implements WorldRendererExtended {
         }
     }
 
-    //? if >=1.21.5 {
-    /*@Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/framegraph/FramePass;executes(Ljava/lang/Runnable;)V", ordinal = 0))
-    private void captureProjectionMatrix(CallbackInfo ci, @Local(ordinal = 1, argsOnly = true) Matrix4f projectionMatrix) {
-        ChunkRenderMatricesBuilder.PROJECTION_MATRIX.set(projectionMatrix);
-    }
-    *///?}
-
     /**
      * @author embeddedt
      * @reason take over block entity rendering
      */
-    //? if <1.21.2 {
     @Inject(method = "renderLevel", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/LevelRenderer;globalBlockEntities:Ljava/util/Set;", shift = At.Shift.BEFORE, ordinal = 0))
     private void onRenderBlockEntities(
             //? if <1.20.6
@@ -322,16 +307,14 @@ public abstract class WorldRendererMixin implements WorldRendererExtended {
         //? if >=1.20.6
         /*PoseStack matrices = new PoseStack();*/
 
-        this.renderer.renderBlockEntities(matrices, this.renderBuffers, this.destructionProgress, camera, tickDelta, null);
-    }
-    //?} else {
-    /*@Overwrite
-    private void renderBlockEntities(PoseStack stack, MultiBufferSource.BufferSource bufferSource, MultiBufferSource.BufferSource bufferSource2, Camera camera, float partialTick) {
-        this.renderer.renderBlockEntities(new PoseStack(), this.renderBuffers, this.destructionProgress, camera, partialTick, null);
-    }
-    *///?}
+        var cameraPos = camera.getPosition();
 
-    //? if <1.21.2 {
+        this.renderer.renderBlockEntities(new CeleritasWorldRenderer.BlockEntityRenderContext(
+                matrices, this.renderBuffers, cameraPos.x, cameraPos.y, cameraPos.z,
+                this.destructionProgress, tickDelta, null
+        ));
+    }
+
     /**
      * Target the flag that selects whether or not to enable the entity outline shader, and enable it if
      * we rendered a block entity that requested it.
@@ -342,7 +325,6 @@ public abstract class WorldRendererMixin implements WorldRendererExtended {
     private boolean changeEntityOutlineFlag(boolean bl) {
         return bl || (this.renderer.didBlockEntityRequestOutline() && this.shouldShowEntityOutlines());
     }
-    //?}
 
     /**
      * @reason Replace the debug string

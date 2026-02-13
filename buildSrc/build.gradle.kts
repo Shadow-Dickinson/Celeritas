@@ -11,15 +11,24 @@ dependencies {
     implementation("org.ow2.asm:asm-commons:9.6")
     implementation("com.google.code.gson:gson:2.10.1")
     implementation("org.apache.commons:commons-compress:1.26.0")
-    implementation("com.gradleup.shadow:shadow-gradle-plugin:8.3.0")
-    implementation("dev.kikugie:stonecutter:0.7-beta.2")
+    implementation("com.gradleup.shadow:shadow-gradle-plugin:9.3.0")
+    implementation("dev.kikugie:stonecutter:0.7.11")
 }
 
 repositories {
     mavenCentral()
-    maven("https://maven.fabricmc.net/")
-    maven("https://maven.kikugie.dev/releases")
-    maven("https://maven.kikugie.dev/snapshots")
+    exclusiveContent {
+        forRepository { maven("https://maven.fabricmc.net/") }
+        filter {
+            includeGroupAndSubgroups("net.fabricmc")
+        }
+    }
+    exclusiveContent {
+        forRepository { maven("https://maven.kikugie.dev/releases") }
+        filter {
+            includeGroup("dev.kikugie")
+        }
+    }
 }
 
 gradlePlugin {

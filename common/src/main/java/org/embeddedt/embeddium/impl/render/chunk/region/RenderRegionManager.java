@@ -12,15 +12,19 @@ import org.embeddedt.embeddium.impl.gl.device.RenderDevice;
 import org.embeddedt.embeddium.impl.render.chunk.RenderPassConfiguration;
 import org.embeddedt.embeddium.impl.render.chunk.RenderSection;
 import org.embeddedt.embeddium.impl.render.chunk.compile.ChunkBuildOutput;
+import org.embeddedt.embeddium.impl.render.chunk.compile.ChunkSortOutput;
+import org.embeddedt.embeddium.impl.render.chunk.compile.ChunkTaskOutput;
+import org.embeddedt.embeddium.impl.render.chunk.compile.executor.ChunkJobResult;
 import org.embeddedt.embeddium.impl.render.chunk.data.BuiltSectionMeshParts;
 import org.embeddedt.embeddium.impl.render.chunk.terrain.TerrainRenderPass;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
-import java.util.function.Consumer;
 
 public class RenderRegionManager {
     private final Long2ReferenceOpenHashMap<RenderRegion> regions = new Long2ReferenceOpenHashMap<>();
+    private final BitSet regionIds = new BitSet();
+    private int nextFreeId = 0;
 
     private final StagingBuffer stagingBuffer;
 
@@ -46,15 +50,17 @@ public class RenderRegionManager {
                     region.delete(commandList);
 
                     it.remove();
+
+                    this.regionIds.clear(region.getId());
+                    this.nextFreeId = Math.min(this.nextFreeId, region.getId());
                 }
             }
         }
     }
 
-    public void uploadMeshes(CommandList commandList, Collection<ChunkBuildOutput> results) {
+    public void uploadMeshes(CommandList commandList, Collection<ChunkJobResult.Success<? extends ChunkTaskOutput>> results, Runnable graphUpdateTrigger) {
         for (var entry : this.createMeshUploadQueues(results)) {
-            this.uploadMeshes(commandList, entry.getKey(), entry.getValue().stream().filter(o -> !o.isIndexOnlyUpload()).toList());
-            this.uploadResorts(commandList, entry.getKey(), entry.getValue().stream().filter(ChunkBuildOutput::isIndexOnlyUpload).toList());
+            new MeshUploader(commandList, entry.getKey(), graphUpdateTrigger).processResults(entry.getValue());
         }
     }
 
@@ -64,75 +70,43 @@ public class RenderRegionManager {
         return entries instanceof Reference2ReferenceMap.FastEntrySet ? () -> ((Reference2ReferenceMap.FastEntrySet<K, V>)entries).fastIterator() : entries;
     }
 
-    private void uploadMeshes(CommandList commandList, RenderRegion region, Collection<ChunkBuildOutput> results) {
-        Map<GlVertexFormat, ArrayList<PendingSectionUpload>> uploadsByFormat = new Object2ObjectOpenHashMap<>(2);
+    private class MeshUploader {
+        private final Map<GlVertexFormat, ArrayList<PendingSectionUpload>> uploadsByFormat = new Object2ObjectOpenHashMap<>(2);
+        private final CommandList commandList;
+        private final RenderRegion region;
+        private final Runnable graphUpdateTrigger;
 
-        boolean needIndexBuffer = false;
+        private boolean needIndexBuffer;
 
-        for (ChunkBuildOutput result : results) {
+        private MeshUploader(CommandList commandList, RenderRegion region, Runnable graphUpdateTrigger) {
+            this.commandList = commandList;
+            this.region = region;
+            this.graphUpdateTrigger = graphUpdateTrigger;
+        }
+
+        private ArrayList<PendingSectionUpload> getUploadQueue(TerrainRenderPass pass) {
+            return uploadsByFormat.computeIfAbsent(pass.vertexType().getVertexFormat(), $ -> new ArrayList<>());
+        }
+
+        private void processBuildResult(ChunkBuildOutput result) {
             // Delete all existing data for the section in the region
             region.removeMeshes(result.render.getSectionIndex());
 
             // Add uploads for any new data
             for (var entry : fastIterable(result.meshes)) {
-                var format = this.renderPassConfiguration.getVertexTypeForPass(entry.getKey()).getVertexFormat();
-                var uploads = uploadsByFormat.computeIfAbsent(format, $ -> new ArrayList<>());
                 BuiltSectionMeshParts mesh = Objects.requireNonNull(entry.getValue());
 
-                needIndexBuffer |= mesh.getIndexData() != null;
+                needIndexBuffer |= mesh.indexBuffer() != null;
 
-                uploads.add(new PendingSectionUpload(result.render, mesh, entry.getKey(),
-                        new PendingUpload(mesh.getVertexData()), mesh.getIndexData() != null ? new PendingUpload(mesh.getIndexData()) : null));
+                getUploadQueue(entry.getKey()).add(new PendingMeshRebuildUpload(result.render, mesh, entry.getKey(),
+                        PendingUpload.of(mesh.vertexBuffer()), PendingUpload.of(mesh.indexBuffer())));
             }
         }
 
-        // If we have nothing to upload, abort!
-        if (uploadsByFormat.isEmpty()) {
-            return;
-        }
+        private void processSortResult(ChunkSortOutput result) {
+            needIndexBuffer = true;
 
-        boolean bufferChanged = false;
-
-        for (var entry : uploadsByFormat.entrySet()) {
-            var resources = region.createResources(entry.getKey(), commandList);
-            var uploads = entry.getValue();
-            var geometryArena = resources.getGeometryArena();
-
-            bufferChanged |= geometryArena.upload(commandList, uploads.stream()
-                    .map(upload -> upload.vertexUpload));
-
-            if (needIndexBuffer) {
-                bufferChanged |= resources.getOrCreateIndexArena(commandList).upload(commandList, uploads.stream()
-                        .map(upload -> upload.indexUpload).filter(Objects::nonNull));
-            }
-        }
-
-
-        // If any of the buffers changed, the tessellation will need to be updated
-        // Once invalidated the tessellation will be re-created on the next attempted use
-        if (bufferChanged) {
-            region.refresh(commandList);
-        }
-
-        // Collect the upload results
-        for (var uploads : uploadsByFormat.values()) {
-            for (PendingSectionUpload upload : uploads) {
-                var storage = region.createStorage(upload.pass, renderPassConfiguration);
-                storage.setMeshes(upload.section.getSectionIndex(),
-                        upload.vertexUpload.getResult(), upload.indexUpload != null ? upload.indexUpload.getResult() : null, upload.meshData.getVertexRanges());
-            }
-        }
-
-        region.removeEmptyStorages();
-    }
-
-    private void uploadResorts(CommandList commandList, RenderRegion region, Collection<ChunkBuildOutput> results) {
-        Map<GlVertexFormat, ArrayList<PendingResortUpload>> uploadsByFormat = new Object2ObjectOpenHashMap<>(2);
-
-        for (ChunkBuildOutput result : results) {
             for (var entry : fastIterable(result.meshes)) {
-                var format = this.renderPassConfiguration.getVertexTypeForPass(entry.getKey()).getVertexFormat();
-                var uploads = uploadsByFormat.computeIfAbsent(format, $ -> new ArrayList<>());
                 var pass = entry.getKey();
                 var mesh = entry.getValue();
 
@@ -142,46 +116,82 @@ public class RenderRegionManager {
                     storage.removeIndexBuffer(result.render.getSectionIndex());
                 }
 
-                Objects.requireNonNull(mesh.getIndexData());
-
-                uploads.add(new PendingResortUpload(result.render, mesh, pass, new PendingUpload(mesh.getIndexData())));
+                getUploadQueue(entry.getKey()).add(new PendingMeshSortUpload(result.render, pass, PendingUpload.of(mesh.indexData())));
             }
         }
 
-        // If we have nothing to upload, abort!
-        if (uploadsByFormat.isEmpty()) {
-            return;
-        }
+        public void processResults(Collection<? extends ChunkTaskOutput> results) {
+            for (ChunkTaskOutput output : results) {
+                if (output instanceof ChunkBuildOutput result) {
+                    processBuildResult(result);
+                } else if (output instanceof ChunkSortOutput result) {
+                    processSortResult(result);
+                } else {
+                    throw new IllegalStateException("Unexpected result type: " + output.getClass().getName());
+                }
+            }
 
-        boolean bufferChanged = false;
+            // If we have nothing to upload, abort!
+            if (uploadsByFormat.isEmpty()) {
+                return;
+            }
 
-        for (var entry : uploadsByFormat.entrySet()) {
-            var resources = region.createResources(entry.getKey(), commandList);
-            var uploads = entry.getValue();
+            boolean bufferChanged = false;
 
-            bufferChanged |= resources.getOrCreateIndexArena(commandList).upload(commandList, uploads.stream()
-                    .map(upload -> upload.indexUpload).filter(Objects::nonNull));
-        }
+            for (var entry : uploadsByFormat.entrySet()) {
+                var resources = region.createResources(entry.getKey(), commandList);
+                var uploads = entry.getValue();
+                var geometryArena = resources.getGeometryArena();
 
-        // If any of the buffers changed, the tessellation will need to be updated
-        // Once invalidated the tessellation will be re-created on the next attempted use
-        if (bufferChanged) {
-            region.refresh(commandList);
-        }
+                bufferChanged |= geometryArena.upload(commandList, uploads.stream()
+                        .map(PendingSectionUpload::vertexUpload).filter(Objects::nonNull));
 
-        // Collect the upload results
-        for (var uploads : uploadsByFormat.values()) {
-            for (PendingResortUpload upload : uploads) {
-                var storage = region.createStorage(upload.pass, renderPassConfiguration);
-                storage.replaceIndexBuffer(upload.section.getSectionIndex(), upload.indexUpload.getResult());
+                if (needIndexBuffer) {
+                    bufferChanged |= resources.getOrCreateIndexArena(commandList).upload(commandList, uploads.stream()
+                            .map(PendingSectionUpload::indexUpload).filter(Objects::nonNull));
+                }
+            }
+
+
+            // If any of the buffers changed, the tessellation will need to be updated
+            // Once invalidated the tessellation will be re-created on the next attempted use
+            if (bufferChanged) {
+                region.refresh(commandList);
+            }
+
+            int previousPassCookie = region.getPassSetUpdateCount();
+
+            // Collect the upload results
+            for (var uploads : uploadsByFormat.values()) {
+                for (PendingSectionUpload upload : uploads) {
+                    var storage = region.createStorage(upload.pass(), renderPassConfiguration);
+                    if (upload instanceof PendingMeshRebuildUpload meshUpload) {
+                        // Replace meshes
+                        var indexResult = upload.indexUpload() != null ? upload.indexUpload().getResult() : null;
+                        storage.setMeshes(upload.section().getSectionIndex(),
+                                upload.vertexUpload().getResult(), indexResult, meshUpload.meshData().ranges());
+                    } else if (upload instanceof PendingMeshSortUpload) {
+                        // Replace index buffer
+                        storage.replaceIndexBuffer(upload.section().getSectionIndex(), upload.indexUpload().getResult());
+                    } else {
+                        throw new IllegalStateException();
+                    }
+                }
+            }
+
+            region.removeEmptyStorages();
+
+            if (region.getPassSetUpdateCount() != previousPassCookie) {
+                graphUpdateTrigger.run();
             }
         }
     }
 
-    private Reference2ReferenceMap.FastEntrySet<RenderRegion, List<ChunkBuildOutput>> createMeshUploadQueues(Collection<ChunkBuildOutput> results) {
-        var map = new Reference2ReferenceOpenHashMap<RenderRegion, List<ChunkBuildOutput>>();
+    private Reference2ReferenceMap.FastEntrySet<RenderRegion, List<ChunkTaskOutput>> createMeshUploadQueues(Collection<ChunkJobResult.Success<? extends ChunkTaskOutput>> results) {
+        var map = new Reference2ReferenceOpenHashMap<RenderRegion, List<ChunkTaskOutput>>();
 
-        for (var result : results) {
+        for (var holder : results) {
+            var result = holder.output();
             var queue = map.computeIfAbsent(result.render.getRegion(), k -> new ArrayList<>());
             queue.add(result);
         }
@@ -212,26 +222,44 @@ public class RenderRegionManager {
                 chunkZ >> RenderRegion.REGION_LENGTH_SH);
     }
 
+    private int getNextId() {
+        int id = this.nextFreeId;
+        this.nextFreeId = this.regionIds.nextClearBit(id + 1);
+        this.regionIds.set(id);
+        return id;
+    }
+
     @NotNull
     private RenderRegion create(int x, int y, int z) {
         var key = RenderRegion.key(x, y, z);
         var instance = this.regions.get(key);
 
         if (instance == null) {
-            this.regions.put(key, instance = new RenderRegion(x, y, z, this.stagingBuffer));
+            this.regions.put(key, instance = new RenderRegion(x, y, z, this.getNextId(), this.stagingBuffer));
         }
 
         return instance;
     }
 
-    private record PendingSectionUpload(RenderSection section, BuiltSectionMeshParts meshData, TerrainRenderPass pass, PendingUpload vertexUpload, PendingUpload indexUpload) {
-        private PendingSectionUpload(RenderSection section, BuiltSectionMeshParts meshData, TerrainRenderPass pass, PendingUpload vertexUpload) {
-            this(section, meshData, pass, vertexUpload, null);
-        }
+    public int getRegionIdsLength() {
+        return this.regionIds.length();
     }
 
-    private record PendingResortUpload(RenderSection section, BuiltSectionMeshParts meshData, TerrainRenderPass pass, PendingUpload indexUpload) {
+    private interface PendingSectionUpload {
+        RenderSection section();
+        TerrainRenderPass pass();
+        PendingUpload vertexUpload();
+        PendingUpload indexUpload();
+    }
 
+    private record PendingMeshRebuildUpload(RenderSection section, BuiltSectionMeshParts meshData, TerrainRenderPass pass,
+                                            PendingUpload vertexUpload, PendingUpload indexUpload) implements PendingSectionUpload {}
+
+    private record PendingMeshSortUpload(RenderSection section, TerrainRenderPass pass, PendingUpload indexUpload) implements PendingSectionUpload {
+        @Override
+        public PendingUpload vertexUpload() {
+            return null;
+        }
     }
 
 

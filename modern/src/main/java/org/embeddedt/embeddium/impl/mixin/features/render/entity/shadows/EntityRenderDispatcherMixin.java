@@ -1,6 +1,7 @@
 package org.embeddedt.embeddium.impl.mixin.features.render.entity.shadows;
 
-import org.embeddedt.embeddium.api.math.Matrix4fExtended;
+//? if <1.20
+/*import org.embeddedt.embeddium.api.math.Matrix4fExtended;*/
 import org.embeddedt.embeddium.api.vertex.buffer.VertexBufferWriter;
 import org.embeddedt.embeddium.api.vertex.format.common.ModelVertex;
 import net.minecraft.client.renderer.LightTexture;

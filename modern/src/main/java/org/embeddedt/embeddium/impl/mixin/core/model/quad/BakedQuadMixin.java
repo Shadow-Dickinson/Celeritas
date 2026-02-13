@@ -3,7 +3,7 @@ package org.embeddedt.embeddium.impl.mixin.core.model.quad;
 import org.embeddedt.embeddium.impl.model.quad.BakedQuadView;
 import org.embeddedt.embeddium.impl.model.quad.properties.ModelQuadFacing;
 import org.embeddedt.embeddium.impl.model.quad.properties.ModelQuadFlags;
-import org.embeddedt.embeddium.impl.modern.render.chunk.sprite.SpriteTransparencyLevelHolder;
+import org.embeddedt.embeddium.impl.modern.util.ModernQuadFacing;
 import org.embeddedt.embeddium.impl.render.chunk.sprite.SpriteTransparencyLevel;
 import org.embeddedt.embeddium.impl.util.ModelQuadUtil;
 import net.minecraft.client.renderer.block.model.BakedQuad;
@@ -83,7 +83,7 @@ public abstract class BakedQuadMixin implements BakedQuadView {
     }
 
     @Override
-    public TextureAtlasSprite getSprite() {
+    public Object celeritas$getSprite() {
         return this.sprite;
     }
 
@@ -111,7 +111,7 @@ public abstract class BakedQuadMixin implements BakedQuadView {
     public int getFlags() {
         int f = this.flags;
         if ((f & ModelQuadFlags.IS_POPULATED) == 0) {
-            this.flags = f = ModelQuadFlags.getQuadFlags(this, direction, f);
+            this.flags = f = ModelQuadFlags.getQuadFlags(this, getLightFace(), f);
         }
         return f;
     }
@@ -124,7 +124,7 @@ public abstract class BakedQuadMixin implements BakedQuadView {
     @Override
     public @Nullable SpriteTransparencyLevel getTransparencyLevel() {
         if (this.sprite != null && (this.flags & ModelQuadFlags.IS_TRUSTED_SPRITE) != 0) {
-            return SpriteTransparencyLevelHolder.getTransparencyLevel(this.sprite);
+            return SpriteTransparencyLevel.Holder.getTransparencyLevel(this.sprite);
         } else {
             return null;
         }
@@ -154,8 +154,8 @@ public abstract class BakedQuadMixin implements BakedQuadView {
     }
 
     @Override
-    public Direction getLightFace() {
-        return this.direction;
+    public ModelQuadFacing getLightFace() {
+        return ModernQuadFacing.fromDirection(this.direction);
     }
 
     @Override

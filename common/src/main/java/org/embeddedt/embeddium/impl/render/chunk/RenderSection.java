@@ -68,6 +68,10 @@ public class RenderSection extends AbstractSection {
     // Lifetime state
     private boolean disposed;
 
+    @Getter
+    @Setter
+    private long lastBuildDurationNanos;
+
     // Used by the translucency sorter, to determine when a section needs sorting again
     public double lastCameraX, lastCameraY, lastCameraZ;
 
@@ -98,6 +102,9 @@ public class RenderSection extends AbstractSection {
     public boolean setInfo(@Nullable BuiltRenderSectionData info) {
         boolean changed = !Objects.equals(info, this.contextData);
         if (changed) {
+            if (this.contextData == null) {
+                this.getRegion().updateSectionLoadTime(this);
+            }
             this.contextData = info;
             this.updateCachedContextDataFlags();
         }
@@ -161,6 +168,23 @@ public class RenderSection extends AbstractSection {
 
     public void setPendingUpdate(@Nullable ChunkUpdateType type) {
         this.pendingUpdateType = type;
+    }
+
+    /**
+     * Request a type of chunk update for this render section. This may "upgrade" an existing pending update for the
+     * section.
+     * @param type the chunk update
+     * @return true if the section's chunk update type has changed
+     */
+    public boolean requestUpdate(ChunkUpdateType type) {
+        type = ChunkUpdateType.getPromotionUpdateType(this.pendingUpdateType, type);
+
+        if (type != null) {
+            this.pendingUpdateType = type;
+            return true;
+        } else {
+            return false;
+        }
     }
 
     public int getLastBuiltFrame() {

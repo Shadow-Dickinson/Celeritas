@@ -426,7 +426,7 @@ public class ShadowRenderer {
 		// We have to ensure that we don't regenerate clouds every frame, since that's what needsUpdate ends up doing.
 		// This took up to 10% of the frame time before we applied this fix! That's really bad!
 		boolean regenerateClouds = levelRenderer.shouldRegenerateClouds();
-		((LevelRenderer) levelRenderer).needsUpdate();
+        WorldRendererExtended.forVanilla((LevelRenderer)levelRenderer).getRenderSectionManager().markShadowGraphDirty();
 		levelRenderer.setShouldRegenerateClouds(regenerateClouds);
 
 		// Execute the vanilla terrain setup / culling routines using our shadow frustum.
@@ -535,7 +535,10 @@ public class ShadowRenderer {
         }
 
         if (shouldRenderLightBlockEntities || shouldRenderBlockEntities) {
-            renderedShadowBlockEntities = celeritasRenderer.renderBlockEntities(modelView, buffers, Long2ObjectMaps.emptyMap(), playerCamera, tickDelta, blockEntityFilter);
+            var pos = playerCamera.getPosition();
+            renderedShadowBlockEntities = celeritasRenderer.renderBlockEntities(new CeleritasWorldRenderer.BlockEntityRenderContext(
+                    modelView, buffers, pos.x, pos.y, pos.z, Long2ObjectMaps.emptyMap(), tickDelta, blockEntityFilter
+            ));
         }
 
 		levelRenderer.getLevel().getProfiler().popPush("draw entities");

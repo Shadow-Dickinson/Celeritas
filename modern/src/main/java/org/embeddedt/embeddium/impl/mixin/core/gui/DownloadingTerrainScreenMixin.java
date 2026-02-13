@@ -1,16 +1,17 @@
 package org.embeddedt.embeddium.impl.mixin.core.gui;
 
 //? if >=1.18 {
-import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
-@Mixin(ReceivingLevelScreen.class)
+@Mixin(net.minecraft.client.gui.screens.ReceivingLevelScreen.class)
 public class DownloadingTerrainScreenMixin {
-    @Redirect(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;blockPosition()Lnet/minecraft/core/BlockPos;"), require = 0)
+    @Redirect(method = {
+            "tick"
+    }, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;blockPosition()Lnet/minecraft/core/BlockPos;"), require = 0)
     private BlockPos redirect$getPlayerBlockPosition(LocalPlayer instance) {
         // Ensure the "eye" position (which the chunk rendering code is actually concerned about) is used instead of
         // the "feet" position. This solves a problem where the loading screen can become stuck waiting for the chunk

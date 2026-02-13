@@ -14,8 +14,8 @@ import org.gradle.kotlin.dsl.named
 
 plugins {
     // Apply the plugin. You can find the latest version at https://projects.neoforged.net/neoforged/ModDevGradle
-    id("net.neoforged.moddev") version "2.0.103" apply false
-    id("net.neoforged.moddev.legacyforge") version "2.0.103" apply false
+    id("net.neoforged.moddev") apply false
+    id("net.neoforged.moddev.legacyforge") apply false
     id("embeddium-mdg-remapper")
     id("celeritas.platform-conventions")
     id("celeritas.shader-conventions") apply false
@@ -49,16 +49,38 @@ java {
     withSourcesJar()
 }
 
+val neoforgePr = versionedProperty("neoforge_pr")
+if (neoforgePr != null) {
+    repositories {
+        maven {
+            name = "NeoForge PR maven"
+            url = uri("https://prmaven.neoforged.net/NeoForge/pr$neoforgePr")
+            content {
+                includeModule("net.neoforged", "neoforge")
+                includeModule("net.neoforged", "testframework")
+            }
+        }
+    }
+}
+
+val isDecompDisabled = System.getenv("CELERITAS_DISABLE_DECOMP") == "true"
+
 val config: MDGConfig = if (modLoader == ModLoader.NEOFORGE) {
     apply(plugin = "net.neoforged.moddev")
     val neoForge = project.extensions.getByName("neoForge") as NeoForgeExtension
-    neoForge.version = versionedProperty("neoforge")
+    neoForge.enable {
+        version = versionedProperty("neoforge")
+        isDisableRecompilation = isDecompDisabled
+    }
     neoForge.unitTest.enable()
     MDGConfig(neoForge, "jar")
 } else {
     apply(plugin = "net.neoforged.moddev.legacyforge")
     val legacyForge = project.extensions.getByName("legacyForge") as LegacyForgeExtension
-    legacyForge.version = versionedProperty("forge")
+    legacyForge.enable {
+        forgeVersion = versionedProperty("forge")
+        isDisableRecompilation = isDecompDisabled
+    }
     val obfuscation = project.extensions.getByType<ObfuscationExtension>()
     val generateNamedToIntermediary = tasks.register<GenerateNamedToIntermediaryTSRGTask>("generateNamedToIntermediaryTSRG") {
         tsrgPath = layout.buildDirectory.file("generated/namedToIntermediaryCeleritas.tsrg")
@@ -131,10 +153,18 @@ if (stonecutter.constants.getOrDefault("shaders", false)) {
 modDevExtension.runs {
     create("client") {
         client()
+        ideName.set("")
         for (config in modMixinConfigs) {
             programArgument("--mixin.config")
             programArgument(config)
         }
+        if (stonecutter.eval(minecraftVersion, ">=1.20.5")) {
+            // Use generational ZGC as we are on Java 21+
+            jvmArgument("-XX:+UseZGC")
+            jvmArgument("-XX:+ZGenerational")
+        }
+        jvmArgument("-XX:+UnlockDiagnosticVMOptions")
+        jvmArgument("-XX:+DebugNonSafepoints")
     }
 }
 
@@ -177,9 +207,7 @@ dependencies {
 
 tasks.named<Jar>("jar") {
     manifest {
-        if (modLoader == ModLoader.NEOFORGE) {
-            attributes.put("MixinConfigs", modMixinConfigs.joinToString(","))
-        }
+        attributes.put("MixinConfigs", modMixinConfigs.joinToString(","))
         attributes.put("Fabric-Loom-Mixin-Remap-Type", "static")
         attributes.put("Fabric-Mapping-Namespace", "intermediary")
     }
@@ -195,7 +223,7 @@ val shadowJar = tasks.register<ShadowJar>("shadowRemapJar") {
     archiveBaseName = defaultArchiveBaseName
     archiveClassifier = ""
     configurations = listOf(project.configurations.shadow.get())
-    from(tasks.named(config.productionJarTask))
+    from(zipTree(tasks.named<Jar>(config.productionJarTask).get().archiveFile))
     manifest.inheritFrom(tasks.named<Jar>("jar").get().manifest)
     if (modLoader == ModLoader.FORGE && stonecutter.eval(minecraftVersion, "<1.17")) {
         relocate("com.llamalad7.mixinextras", "org.embeddedt.embeddium.impl.shadow.mixinextras")

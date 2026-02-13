@@ -6,17 +6,16 @@ import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.client.multiplayer.WorldClient;
 import net.minecraft.client.renderer.*;
 import net.minecraft.client.renderer.chunk.ChunkRenderDispatcher;
-import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.culling.ICamera;
 import net.minecraft.client.renderer.entity.RenderManager;
+import net.minecraft.client.renderer.tileentity.TileEntityRendererDispatcher;
 import net.minecraft.client.settings.GameSettings;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.BlockRenderLayer;
-import net.minecraft.util.ClassInheritanceMultiMap;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.chunk.Chunk;
 import org.embeddedt.embeddium.impl.gl.device.RenderDevice;
 import org.embeddedt.embeddium.impl.render.terrain.SimpleWorldRenderer;
 import org.embeddedt.embeddium.impl.render.viewport.ViewportProvider;
@@ -28,10 +27,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.taumc.celeritas.impl.render.entity.EntityGatherer;
 import org.taumc.celeritas.impl.render.terrain.CeleritasWorldRenderer;
 
 import java.util.*;
-import java.util.function.Consumer;
 
 @Mixin(RenderGlobal.class)
 public abstract class RenderGlobalMixin implements SimpleWorldRenderer.Provider<CeleritasWorldRenderer> {
@@ -52,6 +51,9 @@ public abstract class RenderGlobalMixin implements SimpleWorldRenderer.Provider<
 
     @Shadow
     private WorldClient world;
+    @Shadow
+    @Final
+    private Set<TileEntity> setTileEntities;
     private CeleritasWorldRenderer renderer;
 
     @Redirect(method = "loadRenderers", at = @At(value = "FIELD", target = "Lnet/minecraft/client/settings/GameSettings;renderDistanceChunks:I", ordinal = 1))
@@ -144,7 +146,8 @@ public abstract class RenderGlobalMixin implements SimpleWorldRenderer.Provider<
         RenderDevice.enterManagedCode();
 
         try {
-            this.renderer.setupTerrain(((ViewportProvider)camera).sodium$createViewport(), (float)tick, frame, spectator, false);
+            this.renderer.setupTerrain(((ViewportProvider)camera).sodium$createViewport(), CeleritasWorldRenderer.captureCameraState(tick),
+                    frame, spectator, false);
         } finally {
             RenderDevice.exitManagedCode();
         }
@@ -183,8 +186,25 @@ public abstract class RenderGlobalMixin implements SimpleWorldRenderer.Provider<
     }
 
     @Inject(method = "renderEntities", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/RenderHelper;enableStandardItemLighting()V", shift = At.Shift.AFTER, ordinal = 1), cancellable = true)
-    public void sodium$renderTileEntities(Entity entity, ICamera camera, float partialTicks, CallbackInfo ci) {
+    public void sodium$renderTileEntities(Entity entity, ICamera camera, float partialTicks, CallbackInfo ci, @Local(ordinal = 0) int pass) {
         this.renderer.renderBlockEntities(new CeleritasWorldRenderer.TileEntityRenderContext(damagedBlocks, partialTicks));
+
+        /*
+         * Normally, setTileEntities will be empty because we suppress vanilla chunk rendering. However, some mods
+         * inject a custom renderer into the set. So we render any TE we find in it.
+         * https://github.com/pau101/Fairy-Lights/blob/8a92f770d69be6fa164d24d7a023d828249423bb/src/main/java/com/pau101/fairylights/client/ClientProxy.java#L203
+         */
+        synchronized(this.setTileEntities) {
+            if (!this.setTileEntities.isEmpty()) {
+                TileEntityRendererDispatcher.instance.preDrawBatch();
+                for (var te : this.setTileEntities) {
+                    if (te.shouldRenderInPass(pass)) {
+                        TileEntityRendererDispatcher.instance.render(te, partialTicks, -1);
+                    }
+                }
+                TileEntityRendererDispatcher.instance.drawBatch(pass);
+            }
+        }
 
         this.mc.entityRenderer.disableLightmap();
         this.mc.profiler.endSection();
@@ -200,39 +220,7 @@ public abstract class RenderGlobalMixin implements SimpleWorldRenderer.Provider<
         return this.renderer.getChunksDebugString();
     }
 
-    private List<Entity>[] getLoadedEntityList() {
-        int numPasses = 2;
-        List<Entity>[] passesArray = new List[numPasses];
-        for (int i = 0; i < numPasses; i++) {
-            passesArray[i] = new ArrayList<>();
-        }
-        Consumer<Entity> addEntity = entity -> {
-            for (int i = 0; i < numPasses; i++) {
-                if (entity.shouldRenderInPass(i)) {
-                    passesArray[i].add(entity);
-                }
-            }
-        };
-        // Iterate directly over chunk entity lists where possible - mods may create multipart entities that are not
-        // added to the main loadedEntityList.
-        if (this.world.getChunkProvider() instanceof ChunkProviderClientAccessor provider) {
-            var loadedChunks = provider.celeritas$getLoadedChunks();
-            List<Entity> allEntities = new ArrayList<>(this.world.loadedEntityList.size());
-            for (Chunk chunk : loadedChunks.values()) {
-                if (!((ChunkAccessor)chunk).celeritas$getHasEntities()) {
-                    continue;
-                }
-                ClassInheritanceMultiMap<Entity>[] entityMaps = chunk.getEntityLists();
-                for (ClassInheritanceMultiMap<Entity> map : entityMaps) {
-                    map.forEach(addEntity);
-                }
-            }
-        } else {
-            // Best we can do is the loaded entity list - this will miss some multipart entities
-            this.world.loadedEntityList.forEach(addEntity);
-        }
-        return passesArray;
-    }
+    private final EntityGatherer celeritas$entityGatherer = new EntityGatherer();
 
     private List<Entity>[] celeritas$collectedEntities;
 
@@ -249,7 +237,8 @@ public abstract class RenderGlobalMixin implements SimpleWorldRenderer.Provider<
                                 @Local(ordinal = 2) double renderViewZ) {
         int pass = net.minecraftforge.client.MinecraftForgeClient.getRenderPass();
         if (pass == 0 || celeritas$collectedEntities == null) {
-            celeritas$collectedEntities = getLoadedEntityList();
+            celeritas$entityGatherer.clear();
+            celeritas$collectedEntities = celeritas$entityGatherer.getLoadedEntityList(world);
         }
         EntityPlayerSP player = this.mc.player;
         BlockPos.MutableBlockPos entityBlockPos = new BlockPos.MutableBlockPos();
