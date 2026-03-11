@@ -3,11 +3,12 @@ package net.irisshaders.iris.pipeline.transform;
 import net.irisshaders.iris.Iris;
 import org.apache.commons.io.FilenameUtils;
 import org.embeddedt.embeddium.impl.gl.shader.ShaderType;
-import org.embeddedt.embeddium.impl.util.PlatformUtil;
+import org.taumc.celeritas.shaders.CeleritasShaders;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -17,7 +18,7 @@ import java.util.stream.Stream;
  * Static class that deals with printing the patched_shader folder.
  */
 public class ShaderPrinter {
-	private static final Path debugOutDir = PlatformUtil.getGameDir().resolve("patched_shaders");
+	private static final Path debugOutDir = Paths.get(System.getProperty("java.io.tmpdir")).resolve("patched_shaders");
 	private static boolean outputLocationCleared = false;
 	private static int programCounter = 0;
 
@@ -25,6 +26,11 @@ public class ShaderPrinter {
 		outputLocationCleared = false;
 		programCounter = 0;
 	}
+
+    public static Path getDebugOutDir() {
+        deleteIfClearing();
+        return debugOutDir;
+    }
 
 	public static void deleteIfClearing() {
 		if (!outputLocationCleared) {
@@ -43,7 +49,7 @@ public class ShaderPrinter {
 
 				Files.createDirectories(debugOutDir);
 			} catch (IOException e) {
-				Iris.logger.warn("Failed to initialize debug patched shader source location", e);
+				CeleritasShaders.logger().warn("Failed to initialize debug patched shader source location", e);
 			}
 			outputLocationCleared = true;
 		}
@@ -134,7 +140,7 @@ public class ShaderPrinter {
 
 						Files.createDirectories(debugOutDir);
 					} catch (IOException e) {
-						Iris.logger.warn("Failed to initialize debug patched shader source location", e);
+						CeleritasShaders.logger().warn("Failed to initialize debug patched shader source location", e);
 					}
 					outputLocationCleared = true;
 				}
@@ -144,7 +150,7 @@ public class ShaderPrinter {
 						Files.writeString(debugOutDir.resolve(sources.get(i)), sources.get(i + 1));
 					}
 				} catch (IOException e) {
-					Iris.logger.warn("Failed to write debug patched shader source", e);
+					CeleritasShaders.logger().warn("Failed to write debug patched shader source", e);
 				}
 			}
 		}

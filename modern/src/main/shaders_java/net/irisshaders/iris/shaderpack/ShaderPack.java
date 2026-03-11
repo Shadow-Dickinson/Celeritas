@@ -9,14 +9,11 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import lombok.Getter;
-import net.irisshaders.iris.Iris;
-import net.irisshaders.iris.api.v0.IrisApi;
 import net.irisshaders.iris.features.FeatureFlags;
 import net.irisshaders.iris.gl.texture.TextureDefinition;
-import net.irisshaders.iris.gui.FeatureMissingErrorScreen;
-import net.irisshaders.iris.gui.screen.ShaderPackScreen;
 import net.irisshaders.iris.helpers.StringPair;
 import net.irisshaders.iris.pathways.colorspace.ColorSpace;
+import net.irisshaders.iris.shaderpack.error.UnsupportedFeatureFlagException;
 import net.irisshaders.iris.shaderpack.include.AbsolutePackPath;
 import net.irisshaders.iris.shaderpack.include.IncludeGraph;
 import net.irisshaders.iris.shaderpack.include.IncludeProcessor;
@@ -37,11 +34,8 @@ import net.irisshaders.iris.shaderpack.texture.CustomTextureData;
 import net.irisshaders.iris.shaderpack.texture.TextureFilteringData;
 import net.irisshaders.iris.shaderpack.texture.TextureStage;
 import net.irisshaders.iris.uniforms.custom.CustomUniforms;
-import net.minecraft.client.Minecraft;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import org.apache.commons.lang3.SystemUtils;
 import org.jetbrains.annotations.Nullable;
+import org.taumc.celeritas.shaders.CeleritasShaders;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -52,7 +46,6 @@ import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -87,10 +80,6 @@ public class ShaderPack {
     @Getter
 	private Map<NamespacedId, String> dimensionMap;
 
-	public ShaderPack(Path root, ImmutableList<StringPair> environmentDefines) throws IOException, IllegalStateException {
-		this(root, Collections.emptyMap(), environmentDefines);
-	}
-
 	/**
 	 * Reads a shader pack from the disk.
 	 *
@@ -99,7 +88,7 @@ public class ShaderPack {
 	 *             have completed, and there is no need to hold on to the path for that reason.
 	 * @throws IOException if there are any IO errors during shader pack loading.
 	 */
-	public ShaderPack(Path root, Map<String, String> changedConfigs, ImmutableList<StringPair> environmentDefines) throws IOException, IllegalStateException {
+	public ShaderPack(Path root, Map<String, String> changedConfigs, ImmutableList<StringPair> environmentDefines) throws IOException, UnsupportedFeatureFlagException, IllegalStateException {
 		// A null path is not allowed.
 		Objects.requireNonNull(root);
 
@@ -153,7 +142,7 @@ public class ShaderPack {
 
 		if (!graph.getFailures().isEmpty()) {
 			graph.getFailures().forEach((path, error) -> {
-				Iris.logger.error("{}", error.toString());
+				CeleritasShaders.logger().error("{}", error.toString());
 			});
 
 			throw new IOException("Failed to resolve some #include directives, see previous messages for details");
@@ -195,19 +184,11 @@ public class ShaderPack {
 		}
 
 		List<FeatureFlags> invalidFlagList = shaderProperties.getRequiredFeatureFlags().stream().filter(FeatureFlags::isInvalid).map(FeatureFlags::getValue).collect(Collectors.toList());
-		List<String> invalidFeatureFlags = invalidFlagList.stream().map(FeatureFlags::getHumanReadableName).toList();
 
-		if (!invalidFeatureFlags.isEmpty()) {
-			if (Minecraft.getInstance().screen instanceof ShaderPackScreen) {
-				MutableComponent component = Component.translatable("iris.unsupported.pack.description", FeatureFlags.getInvalidStatus(invalidFlagList), invalidFeatureFlags.stream()
-					.collect(Collectors.joining(", ", ": ", ".")));
-				if (SystemUtils.IS_OS_MAC) {
-					component = component.append(Component.translatable("iris.unsupported.pack.macos"));
-				}
-				Minecraft.getInstance().setScreen(new FeatureMissingErrorScreen(Minecraft.getInstance().screen, Component.translatable("iris.unsupported.pack"), component));
-			}
-			IrisApi.getInstance().getConfig().setShadersEnabledAndApply(false);
+		if (!invalidFlagList.isEmpty()) {
+            throw new UnsupportedFeatureFlagException(invalidFlagList);
 		}
+
 		List<StringPair> newEnvDefines = new ArrayList<>(environmentDefines);
 
 		if (shaderProperties.supportsColorCorrection().orElse(false)) {
@@ -219,7 +200,7 @@ public class ShaderPack {
 		List<String> optionalFeatureFlags = shaderProperties.getOptionalFeatureFlags().stream().filter(flag -> !FeatureFlags.isInvalid(flag)).toList();
 
 		if (!optionalFeatureFlags.isEmpty()) {
-			optionalFeatureFlags.forEach(flag -> Iris.logger.warn("Found flag " + flag));
+			optionalFeatureFlags.forEach(flag -> CeleritasShaders.logger().warn("Found flag " + flag));
 			optionalFeatureFlags.forEach(flag -> newEnvDefines.add(new StringPair("IRIS_FEATURE_" + flag, "")));
 		}
 
@@ -252,7 +233,7 @@ public class ShaderPack {
 			this.profileInfo = "Profile: " + profileName + " (+" + userOptionsChanged + " option" + (userOptionsChanged == 1 ? "" : "s") + " changed by user)";
 		}
 
-		Iris.logger.info(this.profileInfo);
+		CeleritasShaders.logger().info(this.profileInfo);
 
 		// Prepare our include processor
 		IncludeProcessor includeProcessor = new IncludeProcessor(graph);
@@ -305,7 +286,7 @@ public class ShaderPack {
 			try {
 				return readTexture(root, new TextureDefinition.PNGDefinition(path));
 			} catch (IOException e) {
-				Iris.logger.error("Unable to read the custom noise texture at " + path, e);
+				CeleritasShaders.logger().error("Unable to read the custom noise texture at " + path, e);
 
 				return null;
 			}
@@ -317,7 +298,7 @@ public class ShaderPack {
 				try {
 					innerCustomTextureDataMap.put(samplerName, readTexture(root, path));
 				} catch (IOException e) {
-					Iris.logger.error("Unable to read the custom texture at " + path, e);
+					CeleritasShaders.logger().error("Unable to read the custom texture at " + path, e);
 				}
 			});
 
@@ -332,7 +313,7 @@ public class ShaderPack {
 			try {
 				irisCustomTextureDataMap.put(name, readTexture(root, texture));
 			} catch (IOException e) {
-				Iris.logger.error("Unable to read the custom texture at " + texture.getName(), e);
+				CeleritasShaders.logger().error("Unable to read the custom texture at " + texture.getName(), e);
 			}
 		});
 	}
@@ -360,7 +341,7 @@ public class ShaderPack {
 		try {
 			properties.load(propertiesReader);
 		} catch (IOException e) {
-			Iris.logger.error("Error loading " + name + " at " + shaderPath, e);
+			CeleritasShaders.logger().error("Error loading " + name + " at " + shaderPath, e);
 
 			return Optional.empty();
 		}
@@ -418,11 +399,11 @@ public class ShaderPack {
 			// Property files should be encoded in ISO_8859_1.
 			return Files.readString(shaderPath.resolve(name), StandardCharsets.ISO_8859_1);
 		} catch (NoSuchFileException e) {
-			Iris.logger.debug("An " + name + " file was not found in the current shaderpack");
+			CeleritasShaders.logger().debug("An " + name + " file was not found in the current shaderpack");
 
 			return null;
 		} catch (IOException e) {
-			Iris.logger.error("An IOException occurred reading " + name + " from the current shaderpack", e);
+			CeleritasShaders.logger().error("An IOException occurred reading " + name + " from the current shaderpack", e);
 
 			return null;
 		}
@@ -462,7 +443,7 @@ public class ShaderPack {
 			String[] parts = path.split(":");
 
 			if (parts.length > 2) {
-				Iris.logger.warn("Resource location " + path + " contained more than two parts?");
+				CeleritasShaders.logger().warn("Resource location " + path + " contained more than two parts?");
 			}
 
 			if (parts[0].equals("minecraft") && (parts[1].equals("dynamic/lightmap_1") || parts[1].equals("dynamic/light_map_1"))) {
@@ -496,7 +477,7 @@ public class ShaderPack {
 						}
 					}
 				} catch (IOException e) {
-					Iris.logger.error("Unable to read the custom texture mcmeta at " + mcMetaPath + ", ignoring: " + e);
+					CeleritasShaders.logger().error("Unable to read the custom texture mcmeta at " + mcMetaPath + ", ignoring: " + e);
 				}
 			}
 
@@ -539,7 +520,7 @@ public class ShaderPack {
 				if (dimensionIds.contains(name)) {
 					return new ProgramSet(AbsolutePackPath.fromAbsolutePath("/" + name), sourceProvider, shaderProperties, this);
 				} else {
-					Iris.logger.error("Attempted to load dimension folder " + name + " for dimension " + dimension + ", but it does not exist!");
+					CeleritasShaders.logger().error("Attempted to load dimension folder " + name + " for dimension " + dimension + ", but it does not exist!");
 					return ProgramSetInterface.Empty.INSTANCE;
 				}
 			} else {

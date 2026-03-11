@@ -1,13 +1,18 @@
-package net.irisshaders.iris.shaderpack.materialmap;
+package net.irisshaders.iris.modern.materialmap;
 
+import com.google.common.collect.Iterators;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.objects.*;
-import net.irisshaders.iris.Iris;
+import net.irisshaders.iris.shaderpack.materialmap.BlockEntry;
+import net.irisshaders.iris.shaderpack.materialmap.BlockRenderType;
+import net.irisshaders.iris.shaderpack.materialmap.NamespacedId;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -16,6 +21,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.Property;
 import org.embeddedt.embeddium.impl.util.ResourceLocationUtil;
 import org.jetbrains.annotations.NotNull;
+import org.taumc.celeritas.shaders.CeleritasShaders;
 
 import java.lang.reflect.Method;
 import java.util.*;
@@ -86,9 +92,30 @@ public class BlockMaterialMapping {
         return IS_APPEARANCE_CHANGING.get(block.getClass());
     }
 
+    private static Iterable<BlockEntry> getTagEntryBlocks(BlockEntry tagEntry) {
+        //? if >=1.19.3 {
+        var tag = TagKey.create(Registries.BLOCK, ResourceLocationUtil.make(tagEntry.id().getNamespace().toLowerCase(Locale.ROOT), tagEntry.id().getName().toLowerCase(Locale.ROOT)));
+        var tagOpt = BuiltInRegistries.BLOCK.getTag(tag);
+        //?} else {
+        /*var tag = TagKey.create(Registry.BLOCK_REGISTRY, ResourceLocationUtil.make(tagEntry.id().getNamespace().toLowerCase(Locale.ROOT), tagEntry.id().getName().toLowerCase(Locale.ROOT)));
+        var tagOpt = Registry.BLOCK.getTag(tag);
+        *///?}
+
+        if (!tagOpt.isPresent()) {
+            CeleritasShaders.logger().warn("Failed to find the block tag {}", tag.location());
+            return Collections.emptyList();
+        }
+
+        var holderSet = tagOpt.orElseThrow();
+        return () -> Iterators.transform(holderSet.iterator(), holder -> {
+            var location = holder.unwrapKey().orElseThrow().location();
+            return new BlockEntry(new NamespacedId(location.getNamespace(), location.getPath()), tagEntry.propertyPredicates(), false);
+        });
+    }
+
 	private static void addBlockStates(BlockEntry entry, Object2IntMap<BlockState> idMap, int intId) {
         if (entry.isTag()) {
-            entry.expandEntries().forEach(nested -> addBlockStates(nested, idMap, intId));
+            getTagEntryBlocks(entry).forEach(nested -> addBlockStates(nested, idMap, intId));
             return;
         }
 
@@ -108,8 +135,8 @@ public class BlockMaterialMapping {
 		}
 
         if (isAppearanceChangingBlock(block)) {
-            Iris.logger.warn("Warning while parsing the block ID map entry for \"" + "block." + intId + "\":");
-            Iris.logger.warn("- The block {} can change appearance, skipping!", resourceLocation);
+            CeleritasShaders.logger().warn("Warning while parsing the block ID map entry for \"" + "block." + intId + "\":");
+            CeleritasShaders.logger().warn("- The block {} can change appearance, skipping!", resourceLocation);
             return;
         }
 
@@ -137,8 +164,8 @@ public class BlockMaterialMapping {
 			Property<?> property = stateManager.getProperty(key);
 
 			if (property == null) {
-				Iris.logger.warn("Error while parsing the block ID map entry for \"" + "block." + intId + "\":");
-				Iris.logger.warn("- The block " + resourceLocation + " has no property with the name " + key + ", ignoring!");
+				CeleritasShaders.logger().warn("Error while parsing the block ID map entry for \"" + "block." + intId + "\":");
+				CeleritasShaders.logger().warn("- The block " + resourceLocation + " has no property with the name " + key + ", ignoring!");
 
 				return;
 			}

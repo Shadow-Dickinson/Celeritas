@@ -1,20 +1,9 @@
 package net.irisshaders.iris.shaderpack.materialmap;
 
-import com.google.common.collect.Iterators;
-import net.irisshaders.iris.Iris;
-//? if <1.19.3 {
-/*import net.minecraft.core.Registry;
-*///?} else {
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-//?}
-import net.minecraft.tags.TagKey;
-import org.embeddedt.embeddium.impl.util.ResourceLocationUtil;
 import org.jetbrains.annotations.NotNull;
+import org.taumc.celeritas.shaders.CeleritasShaders;
 
-import java.util.Collections;
 import java.util.HashMap;
-import java.util.Locale;
 import java.util.Map;
 
 public record BlockEntry(NamespacedId id, Map<String, String> propertyPredicates, boolean isTag) {
@@ -26,6 +15,7 @@ public record BlockEntry(NamespacedId id, Map<String, String> propertyPredicates
 	 */
 	@NotNull
 	public static BlockEntry parse(@NotNull String entry) {
+        // TODO-embeddedt introduce interning to compensate for common logic not being able to filter registry
 		if (entry.isEmpty()) {
 			throw new IllegalArgumentException("Called BlockEntry::parse with an empty string");
 		}
@@ -87,8 +77,8 @@ public record BlockEntry(NamespacedId id, Map<String, String> propertyPredicates
 			String[] propertyParts = splitStates[index].split("=");
 
 			if (propertyParts.length != 2) {
-				Iris.logger.warn("Warning: the block ID map entry \"" + entry + "\" could not be fully parsed:");
-				Iris.logger.warn("- Block state property filters must be of the form \"key=value\", but "
+				CeleritasShaders.logger().warn("Warning: the block ID map entry \"" + entry + "\" could not be fully parsed:");
+				CeleritasShaders.logger().warn("- Block state property filters must be of the form \"key=value\", but "
 					+ splitStates[index] + " is not of that form!");
 
 				// Continue and ignore the invalid entry.
@@ -100,29 +90,4 @@ public record BlockEntry(NamespacedId id, Map<String, String> propertyPredicates
 
 		return new BlockEntry(id, Map.copyOf(map), isTag);
 	}
-
-    public Iterable<BlockEntry> expandEntries() {
-        if (!this.isTag) {
-            return Collections.singletonList(this);
-        } else {
-            //? if >=1.19.3 {
-            var tag = TagKey.create(Registries.BLOCK, ResourceLocationUtil.make(id.getNamespace().toLowerCase(Locale.ROOT), id.getName().toLowerCase(Locale.ROOT)));
-            var tagOpt = BuiltInRegistries.BLOCK.getTag(tag);
-            //?} else {
-            /*var tag = TagKey.create(Registry.BLOCK_REGISTRY, ResourceLocationUtil.make(id.getNamespace().toLowerCase(Locale.ROOT), id.getName().toLowerCase(Locale.ROOT)));
-            var tagOpt = Registry.BLOCK.getTag(tag);
-            *///?}
-
-            if (!tagOpt.isPresent()) {
-                Iris.logger.warn("Failed to find the block tag {}", tag.location());
-                return Collections.emptyList();
-            }
-
-            var holderSet = tagOpt.orElseThrow();
-            return () -> Iterators.transform(holderSet.iterator(), holder -> {
-                var location = holder.unwrapKey().orElseThrow().location();
-                return new BlockEntry(new NamespacedId(location.getNamespace(), location.getPath()), propertyPredicates, false);
-            });
-        }
-    }
 }

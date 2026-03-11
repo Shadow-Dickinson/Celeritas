@@ -31,11 +31,12 @@ import net.irisshaders.iris.gl.state.ShaderAttributeInputs;
 import net.irisshaders.iris.gl.texture.DepthBufferFormat;
 import net.irisshaders.iris.gl.texture.TextureType;
 import net.irisshaders.iris.gui.option.IrisVideoSettings;
-import net.irisshaders.iris.helpers.FakeChainedJsonException;
 import net.irisshaders.iris.helpers.OptionalBoolean;
 import net.irisshaders.iris.helpers.Tri;
 import net.irisshaders.iris.mixin.GlStateManagerAccessor;
 import net.irisshaders.iris.mixin.LevelRendererAccessor;
+import net.irisshaders.iris.modern.materialmap.BlockMaterialMapping;
+import net.irisshaders.iris.modern.materialmap.ModelTextureAnalyzer;
 import net.irisshaders.iris.pathways.CenterDepthSampler;
 import net.irisshaders.iris.pathways.HorizonRenderer;
 import net.irisshaders.iris.pathways.colorspace.ColorSpace;
@@ -54,8 +55,6 @@ import net.irisshaders.iris.shaderpack.FilledIndirectPointer;
 import net.irisshaders.iris.shaderpack.ImageInformation;
 import net.irisshaders.iris.shaderpack.ShaderPack;
 import net.irisshaders.iris.shaderpack.loading.ProgramId;
-import net.irisshaders.iris.shaderpack.materialmap.BlockMaterialMapping;
-import net.irisshaders.iris.shaderpack.materialmap.ModelTextureAnalyzer;
 import net.irisshaders.iris.shaderpack.materialmap.WorldRenderingSettings;
 import net.irisshaders.iris.shaderpack.programs.ComputeSource;
 import net.irisshaders.iris.shaderpack.programs.ProgramFallbackResolver;
@@ -94,6 +93,7 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.server.ChainedJsonException;
 import org.apache.commons.lang3.StringUtils;
 import org.embeddedt.embeddium.impl.gl.debug.GLDebug;
 import org.embeddedt.embeddium.impl.gl.shader.ShaderType;
@@ -106,6 +106,7 @@ import org.lwjgl.opengl.GL20C;
 import org.lwjgl.opengl.GL21C;
 import org.lwjgl.opengl.GL30C;
 import org.lwjgl.opengl.GL43C;
+import org.taumc.celeritas.shaders.CeleritasShaders;
 
 import java.io.IOException;
 import java.util.HashSet;
@@ -436,9 +437,13 @@ public class IrisRenderingPipeline implements WorldRenderingPipeline, ShaderRend
                     return createShader(key.getName(), resolver.resolve(key.getProgram()), key, syncExecutor);
                 }
             });
-        } catch (FakeChainedJsonException e) {
+        } catch (ChainedJsonException e) {
             destroyShaders();
-            throw e.getTrueException();
+            if (e.getCause() instanceof ShaderCompileException compileException) {
+                throw compileException;
+            } else {
+                throw new RuntimeException(e);
+            }
         } catch (IOException e) {
             destroyShaders();
             throw new RuntimeException(e);
@@ -448,7 +453,7 @@ public class IrisRenderingPipeline implements WorldRenderingPipeline, ShaderRend
         }
 
         watch.stop();
-        Iris.logger.info("Loaded shaders in {}", watch);
+        CeleritasShaders.logger().info("Loaded shaders in {}", watch);
 
         // We need to defer creation of the block state mappings, like Iris 1.8, because tags may not exist at launch time
         blockIdsNeedPopulation = true;
